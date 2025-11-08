@@ -1,0 +1,4323 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hans Loren M. De Castro - Vibe Coder | AI-Assisted Full-Stack Developer</title>
+    
+    <!-- SEO Meta Tags -->
+    <meta name="description" content="Portfolio of Hans Loren M. De Castro, a Vibe Coder merging AI-assisted development with full-stack skills. Specializing in React.js, Flutter, Firebase, and AI collaboration.">
+    <meta name="keywords" content="AI-assisted development, full-stack developer, React.js, Flutter, Firebase, web development, mobile development, Vibe Coder, Hans Loren De Castro">
+    <meta name="author" content="Hans Loren M. De Castro">
+    <meta name="robots" content="index, follow">
+    
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://hansdecastro.dev/">
+    <meta property="og:title" content="Hans Loren M. De Castro - Vibe Coder">
+    <meta property="og:description" content="Merging AI-assisted development with practical full-stack skills to deliver accurate, reliable, and complete systems, fast.">
+    <meta property="og:image" content="https://hansdecastro.dev/og-image.jpg">
+    
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:url" content="https://hansdecastro.dev/">
+    <meta property="twitter:title" content="Hans Loren M. De Castro - Vibe Coder">
+    <meta property="twitter:description" content="Merging AI-assisted development with practical full-stack skills to deliver accurate, reliable, and complete systems, fast.">
+    <meta property="twitter:image" content="https://hansdecastro.dev/og-image.jpg">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts (Inter) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- three.js Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <style>
+        /* Base styles */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0F0F0F; /* Dark background */
+            color: #E0E0E0; /* Light text */
+            overflow-x: hidden; /* Prevent horizontal scroll */
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0F0F0F;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #4A00E0; /* Accent color */
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #8E2DE2;
+        }
+
+        /* Bento Grid Cell Style */
+        .bento-cell {
+            @apply bg-black/30 backdrop-blur-lg border border-white/10 rounded-2xl p-6 shadow-xl transition-all duration-300;
+        }
+
+        /* Project Card Style */
+        .project-card {
+            @apply bg-black/30 backdrop-blur-lg border border-white/10 rounded-2xl shadow-xl overflow-hidden transition-all duration-300 hover:border-accent/80 hover:-translate-y-1;
+            /* Flex column to push button to bottom */
+            @apply flex flex-col;
+            height: 100%; /* Ensure all cards take full height of grid cell */
+        }
+
+        /* Header "Glassmorphic" Style */
+        header {
+            background-color: rgba(15, 15, 15, 0.6); /* Semi-transparent dark background */
+            backdrop-filter: blur(10px); /* The "blur" effect */
+            -webkit-backdrop-filter: blur(10px); /* Safari support */
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1); /* Subtle border */
+        }
+
+        /* 3D Canvas */
+        #three-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            z-index: 0; /* Behind all content */
+        }
+        
+        /* Content Containers */
+        .content-wrapper {
+            position: relative;
+            z-index: 2; /* In front of canvas */
+            width: 100%;
+        }
+
+        /* Scroll-activated fade-in */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+        }
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Terminal Styles */
+        #terminal {
+            position: fixed;
+            bottom: -50vh; /* Start hidden */
+            left: 5%;
+            width: 90%;
+            height: 50vh;
+            background: rgba(10, 10, 10, 0.75); /* Glassmorphic */
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-bottom: none;
+            border-top-left-radius: 12px;
+            border-top-right-radius: 12px;
+            z-index: 9998;
+            transition: bottom 0.5s ease-in-out;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.3);
+        }
+        #terminal.open {
+            bottom: 0; /* Slide in */
+        }
+        #terminal-header {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 8px 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            cursor: grab;
+        }
+        #terminal-header:active {
+            cursor: grabbing;
+        }
+        #terminal-body {
+            flex-grow: 1;
+            padding: 1rem;
+            overflow-y: auto;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+        #terminal-input-line {
+            display: flex;
+            padding: 0.5rem 1rem;
+            background: rgba(0, 0, 0, 0.2);
+        }
+        #terminal-prompt {
+            color: #8E2DE2; /* Accent */
+            margin-right: 0.5rem;
+            font-weight: bold;
+        }
+        #terminal-input {
+            flex-grow: 1;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: #E0E0E0;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.9rem;
+        }
+        .terminal-output {
+            white-space: pre-wrap; /* Wrap long lines */
+            word-break: break-all;
+        }
+        .terminal-output .command {
+            color: #8E2DE2; /* Accent */
+        }
+        .terminal-output .response {
+            color: #E0E0E0;
+        }
+        .terminal-output .help-command {
+            color: #4A00E0;
+            font-weight: bold;
+            display: inline-block;
+            width: 150px;
+        }
+        .terminal-output .error {
+            color: #ff5555;
+        }
+        .terminal-output .success {
+            color: #50fa7b;
+        }
+        .terminal-output .info {
+            color: #8be9fd;
+        }
+
+        /* Matrix Effect */
+        #matrix-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 9999;
+            pointer-events: none;
+            display: none;
+        }
+        #matrix-canvas.active {
+            display: block;
+        }
+
+        /* Fireworks Canvas */
+        #fireworks-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 9999;
+            pointer-events: none;
+            display: none;
+        }
+        #fireworks-canvas.active {
+            display: block;
+        }
+
+        /* Disco Mode */
+        body.disco-mode {
+            animation: discoBackground 0.5s infinite;
+        }
+        @keyframes discoBackground {
+            0% { filter: hue-rotate(0deg); }
+            100% { filter: hue-rotate(360deg); }
+        }
+
+        /* Mobile Menu Styles */
+        #mobile-menu {
+            position: fixed;
+            top: 0;
+            right: -100%;
+            width: 70%;
+            max-width: 300px;
+            height: 100vh;
+            background: rgba(15, 15, 15, 0.95);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-left: 1px solid rgba(255, 255, 255, 0.1);
+            z-index: 9999;
+            transition: right 0.3s ease-in-out;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+        }
+        #mobile-menu.open {
+            right: 0;
+        }
+        #mobile-menu-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 9998;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease-in-out;
+        }
+        #mobile-menu-overlay.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .hamburger {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            cursor: pointer;
+            padding: 4px;
+        }
+        .hamburger span {
+            display: block;
+            width: 24px;
+            height: 2px;
+            background: #E0E0E0;
+            transition: all 0.3s ease;
+        }
+        .hamburger.open span:nth-child(1) {
+            transform: rotate(45deg) translate(5px, 5px);
+        }
+        .hamburger.open span:nth-child(2) {
+            opacity: 0;
+        }
+        .hamburger.open span:nth-child(3) {
+            transform: rotate(-45deg) translate(7px, -7px);
+        }
+
+        /* Scroll-Controlled Video Intro Styles */
+        #intro-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            z-index: 10000;
+            background: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.5s ease-out;
+        }
+        #intro-container.completed {
+            opacity: 0;
+            pointer-events: none;
+        }
+        #intro-video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        #scroll-hint {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 16px;
+            text-align: center;
+            z-index: 10001;
+            animation: bounceArrow 2s infinite;
+        }
+        #scroll-hint i {
+            font-size: 24px;
+            display: block;
+            margin-bottom: 8px;
+        }
+        @keyframes bounceArrow {
+            0%, 100% { transform: translate(-50%, 0); }
+            50% { transform: translate(-50%, 10px); }
+        }
+        #scroll-progress {
+            position: absolute;
+            bottom: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 200px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 2px;
+            overflow: hidden;
+            z-index: 10001;
+        }
+        #scroll-progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #8E2DE2, #4A00E0);
+            width: 0%;
+            transition: width 0.05s ease-out;
+        }
+        .main-content {
+            opacity: 0;
+            transition: opacity 0.8s ease-in;
+        }
+        .main-content.visible {
+            opacity: 1;
+        }
+        body.intro-active {
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        /* Project Modal Styles */
+        #project-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.9);
+            backdrop-filter: blur(10px);
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        #project-modal.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .modal-content {
+            background: rgba(15, 15, 15, 0.95);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 3rem;
+            max-width: 800px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+        }
+        #project-modal.active .modal-content {
+            transform: scale(1);
+        }
+        .modal-close {
+            position: absolute;
+            top: 1.5rem;
+            right: 1.5rem;
+            background: rgba(142, 45, 226, 0.2);
+            border: 2px solid rgba(142, 45, 226, 0.5);
+            color: #8E2DE2;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 20px;
+        }
+        .modal-close:hover {
+            background: rgba(142, 45, 226, 0.4);
+            transform: rotate(90deg);
+        }
+
+        /* Tech Badge Hover Effects */
+        .tech-badge {
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .tech-badge:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(142, 45, 226, 0.4);
+        }
+        .tech-tooltip {
+            position: absolute;
+            bottom: 120%;
+            left: 50%;
+            transform: translateX(-50%) scale(0);
+            background: rgba(142, 45, 226, 0.95);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            white-space: nowrap;
+            pointer-events: none;
+            transition: all 0.3s ease;
+            opacity: 0;
+            z-index: 1000;
+        }
+        .tech-badge:hover .tech-tooltip {
+            transform: translateX(-50%) scale(1);
+            opacity: 1;
+        }
+        .tech-tooltip::after {
+            content: '';
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 6px solid transparent;
+            border-top-color: rgba(142, 45, 226, 0.95);
+        }
+
+        /* Expandable Cards */
+        .expandable-card {
+            cursor: pointer;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .expandable-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(142, 45, 226, 0.1), transparent);
+            transition: left 0.5s ease;
+        }
+        .expandable-card:hover::before {
+            left: 100%;
+        }
+        .expandable-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(142, 45, 226, 0.3);
+        }
+        .card-extra-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease;
+            opacity: 0;
+        }
+        .expandable-card.expanded .card-extra-content {
+            max-height: 500px;
+            opacity: 1;
+        }
+        .expand-icon {
+            transition: transform 0.3s ease;
+        }
+        .expandable-card.expanded .expand-icon {
+            transform: rotate(180deg);
+        }
+
+        /* Icon Animations */
+        @keyframes iconBounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        .skill-item {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .skill-item:hover {
+            transform: translateX(10px);
+            color: #8E2DE2 !important;
+        }
+        .skill-item i {
+            transition: all 0.3s ease;
+        }
+        .skill-item:hover i {
+            transform: scale(1.3) rotate(360deg);
+        }
+
+        /* Skill Progress Bars */
+        .skill-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+        .skill-progress {
+            height: 100%;
+            background: linear-gradient(90deg, #8E2DE2, #4A00E0);
+            width: 0%;
+            transition: width 1s ease;
+            border-radius: 4px;
+        }
+
+        /* Particle Cursor Effect */
+        .cursor-particle {
+            position: fixed;
+            width: 6px;
+            height: 6px;
+            background: #8E2DE2;
+            border-radius: 50%;
+            pointer-events: none;
+            opacity: 0;
+            z-index: 9999;
+            animation: particleFade 0.8s ease-out forwards;
+        }
+        @keyframes particleFade {
+            0% { opacity: 1; transform: scale(1); }
+            100% { opacity: 0; transform: scale(0); }
+        }
+
+        /* Hero Interactive Styles */
+        .hero-title {
+            display: inline-block;
+            transition: all 0.3s ease;
+        }
+        .hero-title:hover {
+            transform: scale(1.05);
+            text-shadow: 0 0 30px rgba(142, 45, 226, 0.6);
+        }
+        .letter {
+            display: inline-block;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .letter:hover {
+            transform: translateY(-10px) rotate(5deg);
+            color: #4A00E0;
+        }
+        .word-vibe {
+            position: relative;
+            display: inline-block;
+            transition: transform 0.2s ease-out;
+            cursor: pointer;
+        }
+        .word-coder {
+            animation: float 3s ease-in-out infinite 1.5s;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+        .tagline-word {
+            display: inline-block;
+            opacity: 0;
+            animation: fadeInWord 0.5s ease-in forwards;
+        }
+        @keyframes fadeInWord {
+            to { opacity: 1; }
+        }
+        
+        /* Glitch Effect on Hover */
+        .glitch-text {
+            position: relative;
+        }
+        .glitch-text:hover::before,
+        .glitch-text:hover::after {
+            content: attr(data-text);
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+        }
+        .glitch-text:hover::before {
+            animation: glitch-anim-1 0.3s infinite;
+            color: #8E2DE2;
+            z-index: -1;
+        }
+        .glitch-text:hover::after {
+            animation: glitch-anim-2 0.3s infinite;
+            color: #4A00E0;
+            z-index: -2;
+        }
+        @keyframes glitch-anim-1 {
+            0% { clip-path: inset(40% 0 61% 0); transform: translate(-2px, -2px); }
+            20% { clip-path: inset(92% 0 1% 0); transform: translate(2px, 2px); }
+            40% { clip-path: inset(43% 0 1% 0); transform: translate(-2px, 2px); }
+            60% { clip-path: inset(25% 0 58% 0); transform: translate(2px, -2px); }
+            80% { clip-path: inset(54% 0 7% 0); transform: translate(-2px, 2px); }
+            100% { clip-path: inset(58% 0 43% 0); transform: translate(2px, -2px); }
+        }
+        @keyframes glitch-anim-2 {
+            0% { clip-path: inset(65% 0 15% 0); transform: translate(2px, 2px); }
+            20% { clip-path: inset(45% 0 32% 0); transform: translate(-2px, -2px); }
+            40% { clip-path: inset(78% 0 12% 0); transform: translate(2px, -2px); }
+            60% { clip-path: inset(14% 0 71% 0); transform: translate(-2px, 2px); }
+            80% { clip-path: inset(32% 0 43% 0); transform: translate(2px, 2px); }
+            100% { clip-path: inset(21% 0 58% 0); transform: translate(-2px, -2px); }
+        }
+
+        /* Shake animation for tagline */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-3px); }
+            20%, 40%, 60%, 80% { transform: translateX(3px); }
+        }
+        .shake-on-hover:hover {
+            animation: shake 0.5s ease-in-out;
+        }
+
+        /* Glow pulse effect */
+        @keyframes glow-pulse {
+            0%, 100% { text-shadow: 0 0 10px rgba(142, 45, 226, 0.5), 0 0 20px rgba(142, 45, 226, 0.3); }
+            50% { text-shadow: 0 0 20px rgba(142, 45, 226, 0.8), 0 0 30px rgba(142, 45, 226, 0.6), 0 0 40px rgba(142, 45, 226, 0.4); }
+        }
+        .glow-pulse {
+            animation: glow-pulse 2s ease-in-out infinite;
+        }
+
+        /* Philosophy Section - Vibe Mode Toggle */
+        .vibe-mode-toggle {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            gap: 1rem;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            border: 2px solid rgba(142, 45, 226, 0.3);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .vibe-mode-toggle:hover {
+            border-color: #8E2DE2;
+            box-shadow: 0 0 20px rgba(142, 45, 226, 0.3);
+        }
+        .vibe-toggle-switch {
+            position: relative;
+            width: 60px;
+            height: 30px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            transition: all 0.3s ease;
+        }
+        .vibe-toggle-slider {
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 24px;
+            height: 24px;
+            background: #8E2DE2;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+        }
+        .vibe-mode-toggle.active .vibe-toggle-slider {
+            left: 33px;
+            background: linear-gradient(135deg, #8E2DE2, #4A00E0);
+        }
+        .vibe-mode-toggle.active .vibe-toggle-switch {
+            background: rgba(142, 45, 226, 0.2);
+        }
+
+        /* Workflow Steps */
+        .workflow-step {
+            position: relative;
+            padding: 1.5rem;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            opacity: 0.6;
+            min-height: 280px;
+            display: flex;
+            flex-direction: column;
+        }
+        .workflow-step.active {
+            opacity: 1;
+            background: rgba(142, 45, 226, 0.1);
+            border-color: #8E2DE2;
+            transform: scale(1.05);
+            box-shadow: 0 8px 25px rgba(142, 45, 226, 0.3);
+        }
+        .workflow-step:hover {
+            opacity: 1;
+            border-color: rgba(142, 45, 226, 0.5);
+        }
+        .workflow-number {
+            position: absolute;
+            top: -12px;
+            left: 20px;
+            background: linear-gradient(135deg, #8E2DE2, #4A00E0);
+            color: white;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        .workflow-step-content {
+            flex-shrink: 0;
+        }
+        .workflow-details {
+            position: absolute;
+            bottom: 3.5rem;
+            left: 1.5rem;
+            right: 1.5rem;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.4s ease, visibility 0.4s ease;
+        }
+        .workflow-step.active .workflow-details {
+            opacity: 1;
+            visibility: visible;
+        }
+        .workflow-progress {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #8E2DE2, #4A00E0);
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+        .workflow-step.active .workflow-progress {
+            width: 100%;
+        }
+
+        /* Tech Stack Canvas */
+        #tech-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+        .tech-badge {
+            position: relative;
+            z-index: 2;
+            transition: all 0.3s ease;
+        }
+        .tech-badge:hover {
+            transform: translateY(-5px) scale(1.1);
+            box-shadow: 0 5px 20px rgba(142, 45, 226, 0.4);
+        }
+
+        /* Mode Comparison View */
+        .mode-view {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+        .mode-view.active {
+            display: block;
+            opacity: 1;
+        }
+
+        /* Code Animation */
+        @keyframes typewriter {
+            from { width: 0; }
+            to { width: 100%; }
+        }
+        .code-line {
+            overflow: hidden;
+            white-space: nowrap;
+            border-right: 2px solid #8E2DE2;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+        }
+
+        /* Project Cards - Bento Grid Expansion */
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            transition: all 0.5s ease;
+        }
+        .project-card {
+            position: relative;
+            cursor: pointer;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow: hidden;
+            transform-origin: center;
+        }
+        .project-card.expanded {
+            grid-column: 1 / -1;
+            transform: scale(1.02);
+            z-index: 10;
+        }
+        .project-card.shrunk {
+            opacity: 0.3;
+            transform: scale(0.95);
+            filter: blur(2px);
+        }
+        .project-expanded-content {
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+            transition: all 0.5s ease;
+        }
+        .project-card.expanded .project-expanded-content {
+            max-height: 2000px;
+            opacity: 1;
+            margin-top: 2rem;
+        }
+
+        /* Particle Explosion Effect */
+        .particle {
+            position: fixed;
+            width: 8px;
+            height: 8px;
+            background: linear-gradient(135deg, #8E2DE2, #4A00E0);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            box-shadow: 0 0 10px rgba(142, 45, 226, 0.8);
+        }
+        @keyframes particleExplosion {
+            0% {
+                transform: translate(0, 0) scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(var(--tx), var(--ty)) scale(0);
+                opacity: 0;
+            }
+        }
+        .particle.exploding {
+            animation: particleExplosion 1s ease-out forwards;
+        }
+
+        /* Tech Icon Orbit */
+        .tech-icon-orbit {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(142, 45, 226, 0.2);
+            border: 2px solid #8E2DE2;
+            border-radius: 50%;
+            font-size: 20px;
+            color: #8E2DE2;
+            pointer-events: none;
+            z-index: 100;
+        }
+        @keyframes orbit {
+            0% {
+                transform: rotate(0deg) translateX(100px) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: rotate(360deg) translateX(100px) rotate(-360deg);
+                opacity: 0;
+            }
+        }
+        .tech-icon-orbit.orbiting {
+            animation: orbit 3s ease-in-out;
+        }
+
+        /* Project Card Hover Effects */
+        .project-card:not(.expanded):hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(142, 45, 226, 0.4);
+        }
+        .project-card img {
+            transition: transform 0.5s ease;
+        }
+        .project-card:hover img {
+            transform: scale(1.1);
+        }
+
+        /* Project Metrics */
+        .project-metric {
+            text-align: center;
+            padding: 1rem;
+            background: rgba(142, 45, 226, 0.1);
+            border-radius: 12px;
+            border: 1px solid rgba(142, 45, 226, 0.3);
+        }
+        .project-metric-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #8E2DE2;
+            display: block;
+        }
+        .project-metric-label {
+            font-size: 0.875rem;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        /* Screenshot Gallery */
+        .screenshot-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+        .screenshot-item {
+            aspect-ratio: 16/9;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+        .screenshot-item:hover {
+            transform: scale(1.05);
+        }
+
+        /* Close Button */
+        .close-expand-btn {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            width: 40px;
+            height: 40px;
+            background: rgba(142, 45, 226, 0.2);
+            border: 2px solid #8E2DE2;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 101;
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+        .project-card.expanded .close-expand-btn {
+            opacity: 1;
+        }
+        .close-expand-btn:hover {
+            background: #8E2DE2;
+            transform: rotate(90deg);
+        }
+
+        /* Contact Section Styles */
+        /* Email Button */
+        .email-button {
+            position: relative;
+            display: inline-block;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .email-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(142, 45, 226, 0.6), 0 0 60px rgba(142, 45, 226, 0.4);
+        }
+
+        /* Social Media Orbit */
+        .social-orbit-container {
+            position: relative;
+            width: 100%;
+            height: 500px;
+            margin: 0 auto 3rem;
+        }
+        .social-icon {
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            background: rgba(142, 45, 226, 0.2);
+            border: 2px solid #8E2DE2;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            color: #8E2DE2;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 10;
+            user-select: none;
+        }
+        .social-icon:hover {
+            transform: scale(1.3);
+            background: rgba(142, 45, 226, 0.4);
+            box-shadow: 0 0 20px rgba(142, 45, 226, 0.6);
+        }
+        .social-icon.flying {
+            animation: flyAway 1s ease-out forwards;
+        }
+        @keyframes flyAway {
+            to {
+                transform: translateY(-1000px) scale(0);
+                opacity: 0;
+            }
+        }
+
+        /* Orbit Lines */
+        .orbit-line {
+            position: absolute;
+            width: 2px;
+            background: linear-gradient(180deg, transparent, #8E2DE2, transparent);
+            opacity: 0.3;
+            pointer-events: none;
+            transform-origin: bottom;
+        }
+
+        /* Contact Form */
+        .contact-form {
+            max-width: 500px;
+            margin: 0 auto;
+            display: none;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.5s ease;
+            position: relative;
+        }
+        .contact-form.visible {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .form-close-btn {
+            position: absolute;
+            top: -40px;
+            right: 0;
+            width: 40px;
+            height: 40px;
+            background: rgba(142, 45, 226, 0.2);
+            border: 2px solid #8E2DE2;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 10;
+        }
+        .form-close-btn:hover {
+            background: #8E2DE2;
+            transform: rotate(90deg);
+        }
+        .form-group {
+            position: relative;
+            margin-bottom: 2rem;
+        }
+        .form-input {
+            width: 100%;
+            padding: 1rem 1rem 1rem 3rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            color: white;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+        .form-input:focus {
+            border-color: #8E2DE2;
+            box-shadow: 0 0 20px rgba(142, 45, 226, 0.3);
+            transform: scale(1.02);
+        }
+        .form-input.valid {
+            border-color: #10b981;
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.3);
+            animation: validPulse 0.5s ease;
+        }
+        .form-input.invalid {
+            border-color: #ef4444;
+            box-shadow: 0 0 20px rgba(239, 68, 68, 0.3);
+            animation: shake 0.5s ease;
+        }
+        @keyframes validPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+        .form-label {
+            position: absolute;
+            left: 3rem;
+            top: 1rem;
+            color: rgba(255, 255, 255, 0.5);
+            transition: all 0.3s ease;
+            pointer-events: none;
+            background: #0F0F0F;
+            padding: 0 0.5rem;
+        }
+        .form-input:focus + .form-label,
+        .form-input:not(:placeholder-shown) + .form-label {
+            top: -0.75rem;
+            left: 1rem;
+            font-size: 0.875rem;
+            color: #8E2DE2;
+        }
+        .form-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.25rem;
+            color: rgba(255, 255, 255, 0.3);
+            transition: all 0.3s ease;
+        }
+        .form-input:focus ~ .form-icon {
+            color: #8E2DE2;
+            animation: iconBounce 0.5s ease;
+        }
+        .form-textarea {
+            min-height: 150px;
+            resize: vertical;
+            padding-top: 2.5rem;
+        }
+        .form-textarea ~ .form-icon {
+            top: 2.5rem;
+            transform: translateY(0);
+        }
+        
+        /* Character Counter */
+        .char-counter {
+            position: absolute;
+            bottom: 0.5rem;
+            right: 1rem;
+            font-size: 0.75rem;
+            color: rgba(255, 255, 255, 0.4);
+            transition: color 0.3s ease;
+        }
+        .char-counter.warning {
+            color: #fbbf24;
+        }
+        .char-counter.limit {
+            color: #ef4444;
+        }
+
+        /* Submit Button States */
+        .submit-btn {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        .submit-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.6s ease, height 0.6s ease;
+        }
+        .submit-btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+        .submit-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 40px rgba(142, 45, 226, 0.5);
+        }
+        .submit-btn.loading {
+            pointer-events: none;
+        }
+        .submit-btn.loading .btn-text {
+            opacity: 0;
+        }
+        .submit-btn.success {
+            background: #10b981 !important;
+        }
+        .btn-spinner {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            display: none;
+        }
+        .submit-btn.loading .btn-spinner {
+            display: block;
+        }
+        @keyframes spin {
+            to { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+        .btn-spinner {
+            animation: spin 1s linear infinite;
+        }
+        .btn-checkmark {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            font-size: 2rem;
+            display: none;
+        }
+        .submit-btn.success .btn-checkmark {
+            display: block;
+            animation: checkmarkPop 0.5s ease forwards;
+        }
+        @keyframes checkmarkPop {
+            0% { transform: translate(-50%, -50%) scale(0); }
+            50% { transform: translate(-50%, -50%) scale(1.2); }
+            100% { transform: translate(-50%, -50%) scale(1); }
+        }
+
+        /* Typing Animation */
+        .typing-indicator {
+            display: none;
+            align-items: center;
+            gap: 0.5rem;
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 0.875rem;
+            margin-top: 0.5rem;
+        }
+        .typing-indicator.active {
+            display: flex;
+        }
+        .typing-dot {
+            width: 6px;
+            height: 6px;
+            background: #8E2DE2;
+            border-radius: 50%;
+            animation: typingDot 1.4s infinite;
+        }
+        .typing-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+        .typing-dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+        @keyframes typingDot {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-10px); }
+        }
+
+        /* Success Particles */
+        .success-particle {
+            position: fixed;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+        }
+        @keyframes particleBurst {
+            0% {
+                transform: translate(0, 0) scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(var(--tx), var(--ty)) scale(0);
+                opacity: 0;
+            }
+        }
+
+        /* Validation Icons */
+        .validation-icon {
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.25rem;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .form-input.valid ~ .validation-icon.valid-icon {
+            opacity: 1;
+            color: #10b981;
+            animation: popIn 0.3s ease;
+        }
+        .form-input.invalid ~ .validation-icon.invalid-icon {
+            opacity: 1;
+            color: #ef4444;
+            animation: popIn 0.3s ease;
+        }
+        @keyframes popIn {
+            0% { transform: translateY(-50%) scale(0); }
+            50% { transform: translateY(-50%) scale(1.2); }
+            100% { transform: translateY(-50%) scale(1); }
+        }
+
+        /* Moon Game */
+        #spaceship {
+            position: fixed;
+            width: 80px;
+            height: 80px;
+            font-size: 70px;
+            z-index: 10000;
+            pointer-events: none;
+            filter: drop-shadow(0 0 20px rgba(200, 200, 255, 0.8)) drop-shadow(0 0 40px rgba(142, 45, 226, 0.6));
+            will-change: transform;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            transform: translateZ(0);
+            -webkit-transform: translateZ(0);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        #spaceship.thrust {
+            animation: moonThrust 0.2s ease;
+        }
+        @keyframes moonThrust {
+            0%, 100% { 
+                filter: drop-shadow(0 0 20px rgba(200, 200, 255, 0.8)) drop-shadow(0 0 40px rgba(142, 45, 226, 0.6));
+            }
+            50% { 
+                filter: drop-shadow(0 0 30px rgba(200, 200, 255, 1)) drop-shadow(0 0 60px rgba(142, 45, 226, 0.9));
+            }
+        }
+        .physics-element {
+            transition: none !important;
+            will-change: transform;
+        }
+        #spaceship-toggle {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 60px;
+            height: 60px;
+            background: rgba(142, 45, 226, 0.2);
+            border: 2px solid #8E2DE2;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 30px;
+            z-index: 10001;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+        #spaceship-toggle:hover {
+            background: rgba(142, 45, 226, 0.4);
+            transform: scale(1.1);
+            box-shadow: 0 0 30px rgba(142, 45, 226, 0.6);
+        }
+        #spaceship-toggle.active {
+            background: #8E2DE2;
+            box-shadow: 0 0 40px rgba(142, 45, 226, 0.8);
+        }
+        
+        /* Control Tip */
+        #control-tip {
+            position: fixed;
+            bottom: 90px;
+            right: 20px;
+            background: rgba(142, 45, 226, 0.95);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            z-index: 10002;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.3s ease;
+            pointer-events: none;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            min-width: 200px;
+        }
+        #control-tip.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        #control-tip .keys {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+            justify-content: center;
+        }
+        #control-tip .key {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-weight: bold;
+            font-family: monospace;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+    </style>
+
+    <!-- Define accent colors for Tailwind -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'dark-bg': '#0F0F0F',
+                        'light-text': '#E0E0E0',
+                        'accent': '#8E2DE2', // Gradient start
+                        'accent-dark': '#4A00E0', // Gradient end
+                    },
+                },
+            },
+        };
+    </script>
+</head>
+
+<body class="relative intro-active">
+
+    <!-- INTRO VIDEO CONTAINER -->
+    <div id="intro-container">
+        <video id="intro-video" muted playsinline preload="auto">
+            <source src="laptop-opening.mp4" type="video/mp4">
+            Your browser does not support the video tag.
+        </video>
+        <div id="scroll-progress">
+            <div id="scroll-progress-bar"></div>
+        </div>
+        <div id="scroll-hint">
+            <i class="fas fa-chevron-down"></i>
+            Scroll to open
+        </div>
+    </div>
+
+    <!-- MAIN CONTENT (Initially hidden) -->
+    <div class="main-content">
+
+    <!-- 3D GENERATIVE BACKGROUND -->
+    <canvas id="three-canvas"></canvas>
+
+    <!-- HEADER -->
+    <!-- UPDATE: Added glassmorphic styles -->
+    <header class="fixed top-0 left-0 w-full p-5 z-50 transition-all duration-300">
+        <div class="max-w-7xl mx-auto flex justify-between items-center px-4">
+            <a href="#" class="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-accent to-accent-dark">
+                Hans Loren M. De Castro
+            </a>
+            <nav class="hidden md:flex space-x-6">
+                <a href="#about" class="text-light-text/80 hover:text-white transition-colors">About</a>
+                <a href="#projects" class="text-light-text/80 hover:text-white transition-colors">Projects</a>
+                <a href="#contact" class="text-light-text/80 hover:text-white transition-colors">Contact</a>
+            </nav>
+            <div class="md:hidden hamburger" id="hamburger-btn">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Mobile Menu Overlay -->
+    <div id="mobile-menu-overlay"></div>
+    
+    <!-- Mobile Menu -->
+    <div id="mobile-menu">
+        <div class="flex justify-end mb-8">
+            <button class="hamburger open" id="close-menu-btn">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+        <nav class="flex flex-col space-y-6">
+            <a href="#about" class="text-light-text text-2xl hover:text-accent transition-colors mobile-menu-link">About</a>
+            <a href="#projects" class="text-light-text text-2xl hover:text-accent transition-colors mobile-menu-link">Projects</a>
+            <a href="#contact" class="text-light-text text-2xl hover:text-accent transition-colors mobile-menu-link">Contact</a>
+        </nav>
+        <div class="mt-auto pt-8 border-t border-white/10">
+            <p class="text-light-text/50 text-sm">Press ` for terminal</p>
+        </div>
+    </div>
+
+    <!-- WRAPPER FOR ALL SCROLLING CONTENT -->
+    <div class="content-wrapper">
+
+        <!-- HERO SECTION -->
+        <section id="hero" class="h-screen flex items-center justify-center text-center px-4">
+            <div class="relative z-10">
+                <h1 class="text-5xl md:text-8xl font-black mb-4 uppercase hero-title">
+                    <span class="word-vibe glitch-text bg-clip-text text-transparent bg-gradient-to-r from-accent to-accent-dark" data-text="VIBE" id="vibe-text">
+                        VIBE
+                    </span>
+                    <span class="word-coder" id="coder-text">
+                        CODER
+                    </span>
+                </h1>
+                <!-- UPDATE: Replaced placeholder text with content from resume -->
+                <p class="text-xl md:text-2xl text-light-text/80 max-w-3xl mx-auto" id="tagline">
+                    Merging AI-assisted development with practical full-stack skills to deliver accurate, reliable, and complete systems, fast.
+                </p>
+                <div class="mt-8">
+                    <p class="text-sm text-accent glow-pulse">Press the Backtick key (`) for terminal</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ABOUT ME SECTION -->
+        <section id="about" class="py-32 px-4">
+            <div class="max-w-7xl mx-auto">
+                <h2 class="text-4xl font-bold mb-12 text-center uppercase fade-in">
+                    About Me
+                </h2>
+                
+                <!-- About Me Content Area -->
+                <div class="max-w-5xl mx-auto">
+                    <!-- Main About Card -->
+                    <div class="bento-cell fade-in hover:border-accent/80 mb-8 expandable-card">
+                        <h3 class="text-sm font-semibold text-accent uppercase tracking-wider mb-2">WHO I AM</h3>
+                        <h4 class="text-3xl font-bold mb-6">Hans Loren M. De Castro</h4>
+                        <p class="text-light-text/80 text-lg leading-relaxed mb-6">
+                            I'm a detail-oriented BSIT student at National University - Baliwag, specializing in web and mobile development. My approach combines traditional full-stack development with cutting-edge AI-assisted techniques to deliver accurate, reliable, and complete systems—fast.
+                        </p>
+                        <p class="text-light-text/80 text-lg leading-relaxed mb-6">
+                            My mission is to continuously elevate my knowledge and skills in the technology industry through hands-on experience, while developing a strong sense of professionalism and work ethics that will prepare me for the challenges ahead.
+                        </p>
+                        <div class="flex flex-wrap gap-4 items-center text-light-text/70">
+                            <span class="flex items-center gap-2">
+                                <i class="fas fa-map-marker-alt text-accent"></i> Sta. Maria, Bulacan
+                            </span>
+                            <span class="flex items-center gap-2">
+                                <i class="fas fa-graduation-cap text-accent"></i> BS Information Technology (2022-Present)
+                            </span>
+                            <span class="flex items-center gap-2">
+                                <i class="fas fa-language text-accent"></i> English (Highly Proficient) | Tagalog (Native)
+                            </span>
+                        </div>
+                        <div class="card-extra-content mt-6 pt-6 border-t border-accent/20">
+                            <h5 class="text-xl font-semibold mb-4 text-accent">Fun Facts</h5>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div class="skill-item flex items-center gap-3 p-3 rounded-lg bg-accent/5">
+                                    <i class="fas fa-code text-2xl text-accent"></i>
+                                    <span>Love debugging at 2 AM with coffee ☕</span>
+                                </div>
+                                <div class="skill-item flex items-center gap-3 p-3 rounded-lg bg-accent/5">
+                                    <i class="fas fa-rocket text-2xl text-accent"></i>
+                                    <span>Passion for clean, efficient code 🚀</span>
+                                </div>
+                                <div class="skill-item flex items-center gap-3 p-3 rounded-lg bg-accent/5">
+                                    <i class="fas fa-brain text-2xl text-accent"></i>
+                                    <span>AI enthusiast & early adopter 🤖</span>
+                                </div>
+                                <div class="skill-item flex items-center gap-3 p-3 rounded-lg bg-accent/5">
+                                    <i class="fas fa-gamepad text-2xl text-accent"></i>
+                                    <span>Gaming & tech geek at heart 🎮</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Skills Grid -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+                        <!-- AI-Assisted Development -->
+                        <div class="bento-cell fade-in hover:border-accent/80 expandable-card" style="transition-delay: 0.1s;">
+                            <h3 class="text-sm font-semibold text-accent uppercase tracking-wider mb-2">AI-ASSISTED DEVELOPMENT</h3>
+                            <h4 class="text-2xl font-bold mb-4">Modern Development Approach</h4>
+                            <ul class="space-y-3 text-light-text/80">
+                                <li class="skill-item flex items-start gap-2">
+                                    <i class="fas fa-check text-accent mt-1"></i>
+                                    <span>Prompt engineering with ChatGPT & Gemini for accelerated development</span>
+                                </li>
+                                <li class="skill-item flex items-start gap-2">
+                                    <i class="fas fa-check text-accent mt-1"></i>
+                                    <span>Proficient with GitHub Copilot, Cursor IDE & Windsurf IDE</span>
+                                </li>
+                                <li class="skill-item flex items-start gap-2">
+                                    <i class="fas fa-check text-accent mt-1"></i>
+                                    <span>Focus on ethical and accurate AI-powered outputs</span>
+                                </li>
+                            </ul>
+                            <div class="card-extra-content mt-6 pt-6 border-t border-accent/20">
+                                <h5 class="text-lg font-semibold mb-3 text-accent">AI Tools I Use Daily</h5>
+                                <div class="space-y-2">
+                                    <div class="skill-item flex items-center justify-between p-2 rounded bg-accent/5">
+                                        <span><i class="fas fa-robot text-accent mr-2"></i>ChatGPT 4</span>
+                                        <span class="text-sm text-accent">Expert</span>
+                                    </div>
+                                    <div class="skill-item flex items-center justify-between p-2 rounded bg-accent/5">
+                                        <span><i class="fas fa-gem text-accent mr-2"></i>Google Gemini</span>
+                                        <span class="text-sm text-accent">Expert</span>
+                                    </div>
+                                    <div class="skill-item flex items-center justify-between p-2 rounded bg-accent/5">
+                                        <span><i class="fab fa-github text-accent mr-2"></i>GitHub Copilot</span>
+                                        <span class="text-sm text-accent">Advanced</span>
+                                    </div>
+                                    <div class="skill-item flex items-center justify-between p-2 rounded bg-accent/5">
+                                        <span><i class="fas fa-wind text-accent mr-2"></i>Windsurf IDE</span>
+                                        <span class="text-sm text-accent">Advanced</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Soft Skills -->
+                        <div class="bento-cell fade-in hover:border-accent/80 expandable-card" style="transition-delay: 0.2s;">
+                            <h3 class="text-sm font-semibold text-accent uppercase tracking-wider mb-2">SOFT SKILLS</h3>
+                            <h4 class="text-2xl font-bold mb-4">Professional Strengths</h4>
+                            <div class="grid grid-cols-2 gap-3 text-light-text/80">
+                                <span class="skill-item flex items-center gap-2">
+                                    <i class="fas fa-lightbulb text-accent"></i> Creative Problem-Solving
+                                </span>
+                                <span class="skill-item flex items-center gap-2">
+                                    <i class="fas fa-users text-accent"></i> Team Leadership
+                                </span>
+                                <span class="skill-item flex items-center gap-2">
+                                    <i class="fas fa-sync text-accent"></i> Adaptability
+                                </span>
+                                <span class="skill-item flex items-center gap-2">
+                                    <i class="fas fa-comments text-accent"></i> Strong Communication
+                                </span>
+                                <span class="skill-item flex items-center gap-2">
+                                    <i class="fas fa-tasks text-accent"></i> Multitasking
+                                </span>
+                                <span class="skill-item flex items-center gap-2">
+                                    <i class="fas fa-clock text-accent"></i> Time Management
+                                </span>
+                            </div>
+                            <div class="card-extra-content mt-6 pt-6 border-t border-accent/20">
+                                <h5 class="text-lg font-semibold mb-3 text-accent">How I Excel</h5>
+                                <div class="space-y-3">
+                                    <div class="skill-item p-3 rounded-lg bg-accent/5">
+                                        <div class="flex items-center gap-2 mb-2">
+                                            <i class="fas fa-trophy text-accent"></i>
+                                            <span class="font-semibold">Team Projects</span>
+                                        </div>
+                                        <p class="text-sm text-light-text/70">Led multiple academic projects, delivering on time with high quality</p>
+                                    </div>
+                                    <div class="skill-item p-3 rounded-lg bg-accent/5">
+                                        <div class="flex items-center gap-2 mb-2">
+                                            <i class="fas fa-chart-line text-accent"></i>
+                                            <span class="font-semibold">Continuous Learning</span>
+                                        </div>
+                                        <p class="text-sm text-light-text/70">Always exploring new technologies and best practices</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Certifications & Tools -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <!-- Certifications -->
+                        <div class="bento-cell fade-in hover:border-accent/80 expandable-card" style="transition-delay: 0.3s;">
+                            <h3 class="text-sm font-semibold text-accent uppercase tracking-wider mb-2">CERTIFICATIONS</h3>
+                            <h4 class="text-2xl font-bold mb-4">Professional Credentials</h4>
+                            <div class="flex items-start gap-3 text-light-text/80">
+                                <i class="fas fa-certificate text-accent text-xl mt-1"></i>
+                                <div>
+                                    <p class="font-semibold text-white">Microsoft Certified SC-900</p>
+                                    <p class="text-sm">Security, Compliance, and Identity Fundamentals</p>
+                                    <p class="text-sm text-accent">March 2025</p>
+                                </div>
+                            </div>
+                            <div class="card-extra-content mt-6 pt-6 border-t border-accent/20">
+                                <h5 class="text-lg font-semibold mb-3 text-accent">What This Means</h5>
+                                <div class="space-y-2">
+                                    <div class="skill-item flex items-start gap-2 p-2">
+                                        <i class="fas fa-shield-alt text-accent mt-1"></i>
+                                        <span class="text-sm">Deep understanding of security concepts and best practices</span>
+                                    </div>
+                                    <div class="skill-item flex items-start gap-2 p-2">
+                                        <i class="fas fa-lock text-accent mt-1"></i>
+                                        <span class="text-sm">Knowledge of identity and access management solutions</span>
+                                    </div>
+                                    <div class="skill-item flex items-start gap-2 p-2">
+                                        <i class="fas fa-check-circle text-accent mt-1"></i>
+                                        <span class="text-sm">Certified in Microsoft cloud security fundamentals</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Productivity Tools -->
+                        <div class="bento-cell fade-in hover:border-accent/80 expandable-card" style="transition-delay: 0.4s;">
+                            <h3 class="text-sm font-semibold text-accent uppercase tracking-wider mb-2">PRODUCTIVITY TOOLS</h3>
+                            <h4 class="text-2xl font-bold mb-4">Workflow Essentials</h4>
+                            <div class="flex flex-wrap gap-2 text-light-text/80">
+                                <span class="skill-item flex items-center gap-2 bg-accent/10 px-3 py-1 rounded-full text-sm">
+                                    <i class="fab fa-microsoft"></i> MS Office Suite
+                                </span>
+                                <span class="skill-item flex items-center gap-2 bg-accent/10 px-3 py-1 rounded-full text-sm">
+                                    <i class="fab fa-google"></i> Google Workspace
+                                </span>
+                                <span class="skill-item flex items-center gap-2 bg-accent/10 px-3 py-1 rounded-full text-sm">
+                                    <i class="fab fa-trello"></i> Trello
+                                </span>
+                                <span class="skill-item flex items-center gap-2 bg-accent/10 px-3 py-1 rounded-full text-sm">
+                                    <i class="fas fa-video"></i> Zoom
+                                </span>
+                                <span class="skill-item flex items-center gap-2 bg-accent/10 px-3 py-1 rounded-full text-sm">
+                                    <i class="fas fa-palette"></i> Canva
+                                </span>
+                                <span class="skill-item flex items-center gap-2 bg-accent/10 px-3 py-1 rounded-full text-sm">
+                                    <i class="fab fa-git-alt"></i> Git & GitHub
+                                </span>
+                            </div>
+                            <div class="card-extra-content mt-6 pt-6 border-t border-accent/20">
+                                <h5 class="text-lg font-semibold mb-3 text-accent">My Productivity Setup</h5>
+                                <div class="space-y-2">
+                                    <div class="skill-item flex items-center gap-3 p-2 rounded bg-accent/5">
+                                        <i class="fas fa-laptop-code text-accent text-xl"></i>
+                                        <div class="flex-1">
+                                            <p class="font-semibold text-sm">Development</p>
+                                            <p class="text-xs text-light-text/60">VS Code, Windsurf, Git</p>
+                                        </div>
+                                    </div>
+                                    <div class="skill-item flex items-center gap-3 p-2 rounded bg-accent/5">
+                                        <i class="fas fa-tasks text-accent text-xl"></i>
+                                        <div class="flex-1">
+                                            <p class="font-semibold text-sm">Project Management</p>
+                                            <p class="text-xs text-light-text/60">Trello, GitHub Projects</p>
+                                        </div>
+                                    </div>
+                                    <div class="skill-item flex items-center gap-3 p-2 rounded bg-accent/5">
+                                        <i class="fas fa-pencil-ruler text-accent text-xl"></i>
+                                        <div class="flex-1">
+                                            <p class="font-semibold text-sm">Design</p>
+                                            <p class="text-xs text-light-text/60">Canva, Figma</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PHILOSOPHY & PROCESS SECTION -->
+        <section class="py-32 px-4">
+            <div class="max-w-7xl mx-auto">
+                <h2 class="text-4xl font-bold mb-8 text-center uppercase fade-in">
+                    Philosophy & Process
+                </h2>
+
+                <!-- Vibe Mode Toggle (Option 5) -->
+                <div class="flex justify-center mb-12 fade-in">
+                    <div class="vibe-mode-toggle" id="vibe-toggle">
+                        <span class="text-sm font-semibold" id="mode-label-left">Traditional Coding</span>
+                        <div class="vibe-toggle-switch">
+                            <div class="vibe-toggle-slider"></div>
+                        </div>
+                        <span class="text-sm font-semibold text-accent" id="mode-label-right">Vibe Coding 🎵</span>
+                    </div>
+                </div>
+
+                <!-- Traditional Mode View -->
+                <div id="traditional-view" class="mode-view active mb-12">
+                    <div class="bento-cell max-w-4xl mx-auto text-center">
+                        <div class="mb-6">
+                            <i class="fas fa-code text-6xl text-gray-500 mb-4"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold mb-4 text-gray-400">Traditional Development Approach</h3>
+                        <div class="space-y-4 text-light-text/60 text-lg">
+                            <p>⏱️ Spend hours writing boilerplate code manually</p>
+                            <p>📚 Search Stack Overflow for solutions</p>
+                            <p>🐌 Slower iteration and prototyping</p>
+                            <p>🔧 More time debugging syntax errors</p>
+                            <p>💭 Limited by individual knowledge base</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Vibe Mode View -->
+                <div id="vibe-view" class="mode-view">
+                    <!-- Interactive Workflow Diagram (Option 3) -->
+                    <div class="mb-12">
+                        <h3 class="text-2xl font-bold mb-6 text-center text-accent">
+                            <i class="fas fa-project-diagram mr-2"></i>
+                            My Development Workflow
+                        </h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 max-w-6xl mx-auto">
+                            <!-- Step 1 -->
+                            <div class="workflow-step active" data-step="1">
+                                <div class="workflow-number">1</div>
+                                <div class="workflow-step-content">
+                                    <div class="text-center mb-3">
+                                        <i class="fas fa-lightbulb text-4xl text-accent mb-2"></i>
+                                        <h4 class="font-bold text-lg">Ideation</h4>
+                                    </div>
+                                    <p class="text-sm text-light-text/70 text-center">Define the "vibe" and vision</p>
+                                </div>
+                                <div class="workflow-details">
+                                    <div class="text-xs text-light-text/60 p-3 bg-accent/5 rounded">
+                                        <p>• Clarify goals & user needs</p>
+                                        <p>• Sketch architecture</p>
+                                        <p>• Plan feature roadmap</p>
+                                    </div>
+                                </div>
+                                <div class="workflow-progress"></div>
+                            </div>
+
+                            <!-- Step 2 -->
+                            <div class="workflow-step" data-step="2">
+                                <div class="workflow-number">2</div>
+                                <div class="workflow-step-content">
+                                    <div class="text-center mb-3">
+                                        <i class="fas fa-robot text-4xl text-accent mb-2"></i>
+                                        <h4 class="font-bold text-lg">AI Collaboration</h4>
+                                    </div>
+                                    <p class="text-sm text-light-text/70 text-center">Partner with LLMs</p>
+                                </div>
+                                <div class="workflow-details">
+                                    <div class="text-xs text-light-text/60 p-3 bg-accent/5 rounded">
+                                        <p>• Prompt engineering</p>
+                                        <p>• Generate boilerplate</p>
+                                        <p>• Explore creative solutions</p>
+                                    </div>
+                                </div>
+                                <div class="workflow-progress"></div>
+                            </div>
+
+                            <!-- Step 3 -->
+                            <div class="workflow-step" data-step="3">
+                                <div class="workflow-number">3</div>
+                                <div class="workflow-step-content">
+                                    <div class="text-center mb-3">
+                                        <i class="fas fa-code-branch text-4xl text-accent mb-2"></i>
+                                        <h4 class="font-bold text-lg">Iteration</h4>
+                                    </div>
+                                    <p class="text-sm text-light-text/70 text-center">Refine & optimize</p>
+                                </div>
+                                <div class="workflow-details">
+                                    <div class="text-xs text-light-text/60 p-3 bg-accent/5 rounded">
+                                        <p>• Test & debug rapidly</p>
+                                        <p>• Human intuition guides</p>
+                                        <p>• AI handles heavy lifting</p>
+                                    </div>
+                                </div>
+                                <div class="workflow-progress"></div>
+                            </div>
+
+                            <!-- Step 4 -->
+                            <div class="workflow-step" data-step="4">
+                                <div class="workflow-number">4</div>
+                                <div class="workflow-step-content">
+                                    <div class="text-center mb-3">
+                                        <i class="fas fa-rocket text-4xl text-accent mb-2"></i>
+                                        <h4 class="font-bold text-lg">Deployment</h4>
+                                    </div>
+                                    <p class="text-sm text-light-text/70 text-center">Ship faster, smarter</p>
+                                </div>
+                                <div class="workflow-details">
+                                    <div class="text-xs text-light-text/60 p-3 bg-accent/5 rounded">
+                                        <p>• Quality assurance</p>
+                                        <p>• Ethical AI validation</p>
+                                        <p>• Launch & monitor</p>
+                                    </div>
+                                </div>
+                                <div class="workflow-progress"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Philosophy Card -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
+                        <div class="bento-cell fade-in hover:border-accent/80">
+                            <h3 class="text-sm font-semibold text-accent uppercase tracking-wider mb-2">MY PHILOSOPHY</h3>
+                            <h4 class="text-3xl font-bold mb-4">The "Vibe Coder"</h4>
+                            <p class="text-light-text/80 text-lg leading-relaxed">
+                                Traditional coding is about deterministic logic. "Vibe Coding" is about creative partnership. I don't just *use* AI; I collaborate with it.
+                                <br><br>
+                                I guide the "vibe" and overall architecture, while my LLM partners handle the boilerplate, suggest creative avenues, and help me build faster, more interesting products. It's a fluid, iterative dance between human intuition and machine intelligence.
+                            </p>
+                        </div>
+
+                        <div class="bento-cell fade-in hover:border-accent/80" style="transition-delay: 0.1s;">
+                            <h3 class="text-sm font-semibold text-accent uppercase tracking-wider mb-2">MY PROCESS</h3>
+                            <h4 class="text-3xl font-bold mb-4">Human + AI Collaboration</h4>
+                            <ul class="space-y-3 text-light-text/80 text-lg">
+                                <li class="flex items-start gap-2">
+                                    <i class="fas fa-check text-accent mt-1"></i>
+                                    <span>Prompt engineering to accelerate development</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <i class="fas fa-check text-accent mt-1"></i>
+                                    <span>Using tools like Copilot & Cursor IDE</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <i class="fas fa-check text-accent mt-1"></i>
+                                    <span>Ensuring ethical and accurate AI outputs</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <i class="fas fa-check text-accent mt-1"></i>
+                                    <span>LLMs for rapid, flexible, and optimized code</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Tech Stack with Particle Connections (Option 6) -->
+                    <div class="bento-cell fade-in hover:border-accent/80 relative" style="transition-delay: 0.2s;">
+                        <canvas id="tech-canvas"></canvas>
+                        <h3 class="text-sm font-semibold text-accent uppercase tracking-wider mb-2">MY TOOLKIT</h3>
+                        <h4 class="text-3xl font-bold mb-6 text-center">Tech Stack</h4>
+                        <p class="text-center text-light-text/60 mb-6">Hover over badges to see connections!</p>
+                        <div class="flex flex-wrap gap-3 justify-center" id="tech-stack-container">
+                            <span class="tech-badge bg-transparent text-accent border-2 border-accent font-medium px-4 py-2 rounded-full flex items-center gap-2 cursor-pointer" data-tech="react" data-skill="Advanced">
+                                <i class="fab fa-react"></i> React.js
+                                <span class="tech-tooltip">Advanced</span>
+                            </span>
+                            <span class="tech-badge bg-transparent text-accent border-2 border-accent font-medium px-4 py-2 rounded-full flex items-center gap-2 cursor-pointer" data-tech="flutter" data-skill="Intermediate">
+                                <i class="fas fa-mobile-alt"></i> Flutter
+                                <span class="tech-tooltip">Intermediate</span>
+                            </span>
+                            <span class="tech-badge bg-transparent text-accent border-2 border-accent font-medium px-4 py-2 rounded-full flex items-center gap-2 cursor-pointer" data-tech="firebase" data-skill="Advanced">
+                                <i class="fas fa-fire"></i> Firebase
+                                <span class="tech-tooltip">Advanced</span>
+                            </span>
+                            <span class="tech-badge bg-transparent text-accent border-2 border-accent font-medium px-4 py-2 rounded-full flex items-center gap-2 cursor-pointer" data-tech="html" data-skill="Expert">
+                                <i class="fab fa-html5"></i> HTML
+                                <span class="tech-tooltip">Expert</span>
+                            </span>
+                            <span class="tech-badge bg-transparent text-accent border-2 border-accent font-medium px-4 py-2 rounded-full flex items-center gap-2 cursor-pointer" data-tech="css" data-skill="Expert">
+                                <i class="fab fa-css3-alt"></i> CSS
+                                <span class="tech-tooltip">Expert</span>
+                            </span>
+                            <span class="tech-badge bg-transparent text-accent border-2 border-accent font-medium px-4 py-2 rounded-full flex items-center gap-2 cursor-pointer" data-tech="php" data-skill="Intermediate">
+                                <i class="fab fa-php"></i> PHP
+                                <span class="tech-tooltip">Intermediate</span>
+                            </span>
+                            <span class="tech-badge bg-transparent text-accent border-2 border-accent font-medium px-4 py-2 rounded-full flex items-center gap-2 cursor-pointer" data-tech="mysql" data-skill="Advanced">
+                                <i class="fas fa-database"></i> MySQL
+                                <span class="tech-tooltip">Advanced</span>
+                            </span>
+                            <span class="tech-badge bg-transparent text-accent border-2 border-accent font-medium px-4 py-2 rounded-full flex items-center gap-2 cursor-pointer" data-tech="git" data-skill="Expert">
+                                <i class="fab fa-git-alt"></i> Git
+                                <span class="tech-tooltip">Expert</span>
+                            </span>
+                            <span class="tech-badge bg-transparent text-accent border-2 border-accent font-medium px-4 py-2 rounded-full flex items-center gap-2 cursor-pointer" data-tech="gemini" data-skill="Advanced">
+                                <i class="fas fa-brain"></i> Gemini API
+                                <span class="tech-tooltip">Advanced</span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PROJECTS SECTION -->
+        <section id="projects" class="py-32 px-4">
+            <div class="max-w-7xl mx-auto">
+                <h2 class="text-4xl font-bold mb-12 text-center uppercase fade-in">
+                    My Projects
+                </h2>
+
+                <!-- Bento Grid with Expansion -->
+                <div class="projects-grid">
+                    
+                    <!-- Project 1: E-Silangan -->
+                    <div class="project-card bento-cell fade-in" data-project="esilangan">
+                        <button class="close-expand-btn" onclick="event.stopPropagation(); closeExpandedProject(this)">
+                            <i class="fas fa-times text-white"></i>
+                        </button>
+                        
+                        <div class="overflow-hidden rounded-t-xl">
+                            <img src="https://placehold.co/600x400/0F0F0F/8E2DE2?text=E-Silangan" alt="E-Silangan Project" class="w-full h-48 object-cover">
+                        </div>
+                        
+                        <div class="p-6">
+                            <h3 class="text-2xl font-bold mb-2 text-accent">E-Silangan</h3>
+                            <p class="text-sm text-accent font-medium mb-4 flex items-center gap-2 flex-wrap">
+                                <span><i class="fas fa-mobile-alt"></i> Flutter</span>
+                                <span><i class="fas fa-fire"></i> Firebase</span>
+                                <span><i class="fas fa-database"></i> Firestore</span>
+                            </p>
+                            <p class="text-light-text/80 mb-4">
+                                A comprehensive management system for Balay Silangan. I served as Full-Stack Developer, System Architect, and Project Manager.
+                            </p>
+                            
+                            <!-- Expanded Content -->
+                            <div class="project-expanded-content">
+                                <div class="border-t border-accent/20 pt-6 mt-4">
+                                    <!-- Metrics -->
+                                    <div class="grid grid-cols-3 gap-4 mb-6">
+                                        <div class="project-metric">
+                                            <span class="project-metric-value">100+</span>
+                                            <span class="project-metric-label">Active Users</span>
+                                        </div>
+                                        <div class="project-metric">
+                                            <span class="project-metric-value">8</span>
+                                            <span class="project-metric-label">Modules</span>
+                                        </div>
+                                        <div class="project-metric">
+                                            <span class="project-metric-value">3</span>
+                                            <span class="project-metric-label">Months</span>
+                                        </div>
+                                    </div>
+
+                                    <!-- Key Features -->
+                                    <div class="mb-6">
+                                        <h4 class="text-xl font-bold mb-3 text-accent">Key Features</h4>
+                                        <ul class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                                            <li class="flex items-start gap-2 text-light-text/80">
+                                                <i class="fas fa-check text-accent mt-1"></i>
+                                                <span>Real-time resident management</span>
+                                            </li>
+                                            <li class="flex items-start gap-2 text-light-text/80">
+                                                <i class="fas fa-check text-accent mt-1"></i>
+                                                <span>Document processing system</span>
+                                            </li>
+                                            <li class="flex items-start gap-2 text-light-text/80">
+                                                <i class="fas fa-check text-accent mt-1"></i>
+                                                <span>Billing and payments tracking</span>
+                                            </li>
+                                            <li class="flex items-start gap-2 text-light-text/80">
+                                                <i class="fas fa-check text-accent mt-1"></i>
+                                                <span>Announcement broadcasting</span>
+                                            </li>
+                                        </ul>
+                                    </div>
+
+                                    <!-- Challenges & Solutions -->
+                                    <div class="mb-6">
+                                        <h4 class="text-xl font-bold mb-3 text-accent">Challenges Overcome</h4>
+                                        <div class="space-y-3">
+                                            <div class="p-3 bg-accent/5 rounded-lg">
+                                                <p class="font-semibold mb-1">🎯 Complex Data Relationships</p>
+                                                <p class="text-sm text-light-text/70">Implemented efficient Firestore data modeling with subcollections and denormalization</p>
+                                            </div>
+                                            <div class="p-3 bg-accent/5 rounded-lg">
+                                                <p class="font-semibold mb-1">⚡ Real-time Updates</p>
+                                                <p class="text-sm text-light-text/70">Used Firebase Realtime Database for instant notification delivery</p>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Links -->
+                                    <div class="flex gap-4">
+                                        <a href="#" class="flex-1 bg-gradient-to-r from-accent to-accent-dark text-white font-semibold px-6 py-3 rounded-lg text-center hover:scale-105 transition-transform">
+                                            <i class="fab fa-github mr-2"></i>View Code
+                                        </a>
+                                        <a href="#" class="flex-1 border-2 border-accent text-accent font-semibold px-6 py-3 rounded-lg text-center hover:bg-accent/10 transition-colors">
+                                            <i class="fas fa-external-link-alt mr-2"></i>Live Demo
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Project 2: Balai Alegra -->
+                    <div class="project-card bento-cell fade-in" style="transition-delay: 0.1s;" data-project="balai">
+                        <button class="close-expand-btn" onclick="event.stopPropagation(); closeExpandedProject(this)">
+                            <i class="fas fa-times text-white"></i>
+                        </button>
+                        
+                        <div class="overflow-hidden rounded-t-xl">
+                            <img src="https://placehold.co/600x400/0F0F0F/8E2DE2?text=Balai+Alegra" alt="Balai Alegra Project" class="w-full h-48 object-cover">
+                        </div>
+                        
+                        <div class="p-6">
+                            <h3 class="text-2xl font-bold mb-2 text-accent">Balai Alegra Resort</h3>
+                            <p class="text-sm text-accent font-medium mb-4 flex items-center gap-2 flex-wrap">
+                                <span><i class="fab fa-react"></i> React.js</span>
+                                <span><i class="fab fa-html5"></i> HTML/CSS</span>
+                                <span><i class="fas fa-database"></i> Firestore</span>
+                            </p>
+                            <p class="text-light-text/80 mb-4">
+                                A full-stack resort booking management system with real-time availability and payment processing.
+                            </p>
+                            
+                            <!-- Expanded Content -->
+                            <div class="project-expanded-content">
+                                <div class="border-t border-accent/20 pt-6 mt-4">
+                                    <!-- Metrics -->
+                                    <div class="grid grid-cols-3 gap-4 mb-6">
+                                        <div class="project-metric">
+                                            <span class="project-metric-value">50+</span>
+                                            <span class="project-metric-label">Bookings/Month</span>
+                                        </div>
+                                        <div class="project-metric">
+                                            <span class="project-metric-value">5</span>
+                                            <span class="project-metric-label">Room Types</span>
+                                        </div>
+                                        <div class="project-metric">
+                                            <span class="project-metric-value">2</span>
+                                            <span class="project-metric-label">Months</span>
+                                        </div>
+                                    </div>
+
+                                    <!-- Key Features -->
+                                    <div class="mb-6">
+                                        <h4 class="text-xl font-bold mb-3 text-accent">Key Features</h4>
+                                        <ul class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                                            <li class="flex items-start gap-2 text-light-text/80">
+                                                <i class="fas fa-check text-accent mt-1"></i>
+                                                <span>Real-time room availability</span>
+                                            </li>
+                                            <li class="flex items-start gap-2 text-light-text/80">
+                                                <i class="fas fa-check text-accent mt-1"></i>
+                                                <span>Online booking system</span>
+                                            </li>
+                                            <li class="flex items-start gap-2 text-light-text/80">
+                                                <i class="fas fa-check text-accent mt-1"></i>
+                                                <span>Payment integration</span>
+                                            </li>
+                                            <li class="flex items-start gap-2 text-light-text/80">
+                                                <i class="fas fa-check text-accent mt-1"></i>
+                                                <span>Admin dashboard</span>
+                                            </li>
+                                        </ul>
+                                    </div>
+
+                                    <!-- Challenges & Solutions -->
+                                    <div class="mb-6">
+                                        <h4 class="text-xl font-bold mb-3 text-accent">Challenges Overcome</h4>
+                                        <div class="space-y-3">
+                                            <div class="p-3 bg-accent/5 rounded-lg">
+                                                <p class="font-semibold mb-1">📅 Booking Conflicts</p>
+                                                <p class="text-sm text-light-text/70">Implemented atomic transactions to prevent double bookings</p>
+                                            </div>
+                                            <div class="p-3 bg-accent/5 rounded-lg">
+                                                <p class="font-semibold mb-1">🎨 Responsive Design</p>
+                                                <p class="text-sm text-light-text/70">Mobile-first approach with React hooks for optimal UX</p>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Links -->
+                                    <div class="flex gap-4">
+                                        <a href="#" class="flex-1 bg-gradient-to-r from-accent to-accent-dark text-white font-semibold px-6 py-3 rounded-lg text-center hover:scale-105 transition-transform">
+                                            <i class="fab fa-github mr-2"></i>View Code
+                                        </a>
+                                        <a href="#" class="flex-1 border-2 border-accent text-accent font-semibold px-6 py-3 rounded-lg text-center hover:bg-accent/10 transition-colors">
+                                            <i class="fas fa-external-link-alt mr-2"></i>Live Demo
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Project 3: TaskaRoll -->
+                    <div class="project-card bento-cell fade-in" style="transition-delay: 0.2s;" data-project="taskaroll">
+                        <button class="close-expand-btn" onclick="event.stopPropagation(); closeExpandedProject(this)">
+                            <i class="fas fa-times text-white"></i>
+                        </button>
+                        
+                        <div class="overflow-hidden rounded-t-xl">
+                            <img src="https://placehold.co/600x400/0F0F0F/8E2DE2?text=TaskaRoll" alt="TaskaRoll Project" class="w-full h-48 object-cover">
+                        </div>
+                        
+                        <div class="p-6">
+                            <h3 class="text-2xl font-bold mb-2 text-accent">TaskaRoll</h3>
+                            <p class="text-sm text-accent font-medium mb-4 flex items-center gap-2 flex-wrap">
+                                <span><i class="fab fa-react"></i> React.js</span>
+                                <span><i class="fab fa-html5"></i> HTML/CSS</span>
+                                <span><i class="fab fa-git-alt"></i> Git</span>
+                            </p>
+                            <p class="text-light-text/80 mb-4">
+                                A simple and effective website task tracker with intuitive drag-and-drop functionality.
+                            </p>
+                            
+                            <!-- Expanded Content -->
+                            <div class="project-expanded-content">
+                                <div class="border-t border-accent/20 pt-6 mt-4">
+                                    <!-- Metrics -->
+                                    <div class="grid grid-cols-3 gap-4 mb-6">
+                                        <div class="project-metric">
+                                            <span class="project-metric-value">∞</span>
+                                            <span class="project-metric-label">Tasks</span>
+                                        </div>
+                                        <div class="project-metric">
+                                            <span class="project-metric-value">4</span>
+                                            <span class="project-metric-label">Status Columns</span>
+                                        </div>
+                                        <div class="project-metric">
+                                            <span class="project-metric-value">1</span>
+                                            <span class="project-metric-label">Month</span>
+                                        </div>
+                                    </div>
+
+                                    <!-- Key Features -->
+                                    <div class="mb-6">
+                                        <h4 class="text-xl font-bold mb-3 text-accent">Key Features</h4>
+                                        <ul class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                                            <li class="flex items-start gap-2 text-light-text/80">
+                                                <i class="fas fa-check text-accent mt-1"></i>
+                                                <span>Drag-and-drop interface</span>
+                                            </li>
+                                            <li class="flex items-start gap-2 text-light-text/80">
+                                                <i class="fas fa-check text-accent mt-1"></i>
+                                                <span>Local storage persistence</span>
+                                            </li>
+                                            <li class="flex items-start gap-2 text-light-text/80">
+                                                <i class="fas fa-check text-accent mt-1"></i>
+                                                <span>Task prioritization</span>
+                                            </li>
+                                            <li class="flex items-start gap-2 text-light-text/80">
+                                                <i class="fas fa-check text-accent mt-1"></i>
+                                                <span>Clean, minimal design</span>
+                                            </li>
+                                        </ul>
+                                    </div>
+
+                                    <!-- Challenges & Solutions -->
+                                    <div class="mb-6">
+                                        <h4 class="text-xl font-bold mb-3 text-accent">Challenges Overcome</h4>
+                                        <div class="space-y-3">
+                                            <div class="p-3 bg-accent/5 rounded-lg">
+                                                <p class="font-semibold mb-1">🎯 State Management</p>
+                                                <p class="text-sm text-light-text/70">Implemented efficient React Context for global state</p>
+                                            </div>
+                                            <div class="p-3 bg-accent/5 rounded-lg">
+                                                <p class="font-semibold mb-1">🖱️ Drag & Drop</p>
+                                                <p class="text-sm text-light-text/70">Custom drag-and-drop with touch support for mobile</p>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Links -->
+                                    <div class="flex gap-4">
+                                        <a href="#" class="flex-1 bg-gradient-to-r from-accent to-accent-dark text-white font-semibold px-6 py-3 rounded-lg text-center hover:scale-105 transition-transform">
+                                            <i class="fab fa-github mr-2"></i>View Code
+                                        </a>
+                                        <a href="#" class="flex-1 border-2 border-accent text-accent font-semibold px-6 py-3 rounded-lg text-center hover:bg-accent/10 transition-colors">
+                                            <i class="fas fa-external-link-alt mr-2"></i>Live Demo
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+
+        <!-- CONTACT SECTION -->
+        <section id="contact" class="py-32 px-4 text-center relative">
+            <div class="max-w-5xl mx-auto">
+                <h2 class="text-4xl font-bold mb-6 uppercase fade-in">Get In Touch</h2>
+                <p class="text-xl text-light-text/80 mb-12 fade-in" style="transition-delay: 0.1s;">
+                    I'm open to new opportunities and collaborations. Feel free to reach out.
+                </p>
+
+                <!-- Social Media Orbit Container -->
+                <div class="social-orbit-container" id="social-orbit">
+                    <!-- Canvas for orbit lines -->
+                    <canvas id="orbit-canvas" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none;"></canvas>
+                    
+                    <!-- Email Button (Center) -->
+                    <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
+                        <button
+                           id="email-button"
+                           class="email-button inline-block bg-gradient-to-r from-accent to-accent-dark text-white font-bold text-lg px-10 py-4 rounded-lg shadow-lg transition-all"
+                           style="transition-delay: 0.2s;">
+                           <i class="fas fa-envelope mr-2"></i>
+                           hnsdcstr.work@gmail.com
+                        </button>
+                    </div>
+
+                    <!-- Orbiting Social Icons (Draggable) -->
+                    <div class="social-icon" id="github-icon" data-url="https://github.com/yourusername">
+                        <i class="fab fa-github"></i>
+                    </div>
+                    <div class="social-icon" id="linkedin-icon" data-url="https://linkedin.com/in/yourusername">
+                        <i class="fab fa-linkedin"></i>
+                    </div>
+                    <div class="social-icon" id="twitter-icon" data-url="https://twitter.com/yourusername">
+                        <i class="fab fa-twitter"></i>
+                    </div>
+                </div>
+
+                <!-- Contact Form (Hidden by default) -->
+                <div class="contact-form fade-in" id="contact-form-container" style="transition-delay: 0.3s;">
+                    <button class="form-close-btn" id="close-form-btn" aria-label="Close form">
+                        <i class="fas fa-times"></i>
+                    </button>
+                    
+                    <form id="contact-form" class="space-y-6">
+                        <div class="form-group">
+                            <i class="fas fa-user form-icon"></i>
+                            <input 
+                                type="text" 
+                                id="name" 
+                                name="name"
+                                class="form-input" 
+                                placeholder=" "
+                                required
+                                minlength="2"
+                            />
+                            <label for="name" class="form-label">Your Name</label>
+                            <span class="validation-icon valid-icon"><i class="fas fa-check-circle"></i></span>
+                            <span class="validation-icon invalid-icon"><i class="fas fa-times-circle"></i></span>
+                        </div>
+
+                        <div class="form-group">
+                            <i class="fas fa-envelope form-icon"></i>
+                            <input 
+                                type="email" 
+                                id="email" 
+                                name="email"
+                                class="form-input" 
+                                placeholder=" "
+                                required
+                            />
+                            <label for="email" class="form-label">Your Email</label>
+                            <span class="validation-icon valid-icon"><i class="fas fa-check-circle"></i></span>
+                            <span class="validation-icon invalid-icon"><i class="fas fa-times-circle"></i></span>
+                        </div>
+
+                        <div class="form-group">
+                            <i class="fas fa-comment-dots form-icon"></i>
+                            <textarea 
+                                id="message" 
+                                name="message"
+                                class="form-input form-textarea" 
+                                placeholder=" "
+                                required
+                                minlength="10"
+                                maxlength="500"
+                            ></textarea>
+                            <label for="message" class="form-label">Your Message</label>
+                            <div class="char-counter" id="char-counter">0 / 500</div>
+                            <span class="validation-icon valid-icon"><i class="fas fa-check-circle"></i></span>
+                            <span class="validation-icon invalid-icon"><i class="fas fa-times-circle"></i></span>
+                        </div>
+                        
+                        <div class="typing-indicator" id="typing-indicator">
+                            <span>Typing</span>
+                            <div class="typing-dot"></div>
+                            <div class="typing-dot"></div>
+                            <div class="typing-dot"></div>
+                        </div>
+
+                        <button 
+                            type="submit" 
+                            class="submit-btn w-full bg-gradient-to-r from-accent to-accent-dark text-white font-bold text-lg px-10 py-4 rounded-lg shadow-lg hover:scale-105 transition-all"
+                        >
+                            <span class="btn-text">Send Message</span>
+                            <span class="btn-spinner">
+                                <i class="fas fa-circle-notch"></i>
+                            </span>
+                            <span class="btn-checkmark">
+                                <i class="fas fa-check"></i>
+                            </span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- FOOTER -->
+        <footer class="border-t border-white/10 mt-20">
+            <div class="max-w-7xl mx-auto py-12 px-4 text-center">
+                <div class="flex justify-center space-x-8 mb-8">
+                    <a href="https...[YOUR_GITHUB_URL]" target="_blank" class="text-light-text/70 hover:text-white transition-colors">GitHub</a>
+                    <a href="https...[YOUR_LINKEDIN_URL]" target="_blank" class="text-light-text/70 hover:text-white transition-colors">LinkedIn</a>
+                    <a href="mailto:hnsdcstr.work@gmail.com" class="text-light-text/70 hover:text-white transition-colors">Email</a>
+                </div>
+                <p class="text-light-text/50">
+                    &copy; 2025 Hans Loren M. De Castro. Built with vibes and AI.
+                </p>
+            </div>
+        </footer>
+
+    </div>
+    <!-- END MAIN CONTENT -->
+    
+    <!-- TERMINAL EASTER EGG -->
+    <!-- UPDATE: Added Terminal HTML -->
+    <div id="terminal">
+        <div id="terminal-header">
+            <span>vibe-coder-terminal:~</span>
+            <span>(Press ` to close)</span>
+        </div>
+        <div id="terminal-body">
+            <!-- Terminal output will be appended here -->
+        </div>
+        <div id="terminal-input-line">
+            <span id="terminal-prompt">&gt;</span>
+            <input type="text" id="terminal-input" autocomplete="off" autofocus>
+        </div>
+    </div>
+
+    <!-- Matrix Effect Canvas -->
+    <canvas id="matrix-canvas"></canvas>
+
+    <!-- Fireworks Canvas -->
+    <canvas id="fireworks-canvas"></canvas>
+
+    <!-- PROJECT MODAL -->
+    <div id="project-modal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeProjectModal()">
+                <i class="fas fa-times"></i>
+            </button>
+            <div id="modal-body">
+                <!-- Project details will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+
+    <!-- JAVASCRIPT -->
+    <script type="module">
+        // --- MOBILE DETECTION ---
+        const isMobileDevice = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || 
+                              window.innerWidth < 768 ||
+                              ('ontouchstart' in window);
+
+        // --- SCROLL-CONTROLLED VIDEO INTRO ---
+        const introContainer = document.getElementById('intro-container');
+        const introVideo = document.getElementById('intro-video');
+        const scrollHint = document.getElementById('scroll-hint');
+        const scrollProgressBar = document.getElementById('scroll-progress-bar');
+        const mainContent = document.querySelector('.main-content');
+        const body = document.body;
+        
+        let introCompleted = false;
+        let scrollProgress = 0;
+        const scrollDistance = 300; // Increase for smoother control
+        let targetVideoTime = 0;
+        let currentVideoTime = 0;
+        let animationFrameId = null;
+        let velocity = 0;
+        let lastProgress = 0;
+
+        // Skip video intro on mobile devices
+        if (isMobileDevice) {
+            console.log('Mobile device detected - skipping video intro');
+            completeIntro();
+        } else {
+            // Wait for video metadata to load and set playback rate
+            introVideo.addEventListener('loadedmetadata', () => {
+                console.log('Video loaded, duration:', introVideo.duration);
+                introVideo.playbackRate = 1.0;
+                // Preload video frames for smoother playback
+                introVideo.preload = 'auto';
+                startVideoAnimation();
+            });
+        }
+
+        // Advanced smooth video frame interpolation with momentum
+        function startVideoAnimation() {
+            let lastTime = performance.now();
+            
+            function updateFrame(currentTime) {
+                if (introCompleted) return;
+
+                const deltaTime = (currentTime - lastTime) / 1000; // Convert to seconds
+                lastTime = currentTime;
+
+                // Calculate velocity for momentum effect
+                const timeDiff = targetVideoTime - currentVideoTime;
+                
+                // Use easing function for ultra-smooth interpolation
+                const smoothingFactor = 0.01; // Very smooth
+                velocity += timeDiff * smoothingFactor;
+                velocity *= 0.65; // Damping for natural feel
+                
+                currentVideoTime += velocity;
+                
+                // Clamp to valid range
+                currentVideoTime = Math.max(0, Math.min(currentVideoTime, introVideo.duration || 0));
+                
+                // Update video current time with minimal threshold
+                if (introVideo.duration && !introVideo.seeking) {
+                    try {
+                        introVideo.currentTime = currentVideoTime;
+                    } catch (e) {
+                        // Ignore seeking errors
+                    }
+                }
+
+                animationFrameId = requestAnimationFrame(updateFrame);
+            }
+            animationFrameId = requestAnimationFrame(updateFrame);
+        }
+
+        function updateVideoProgress() {
+            if (introCompleted) return;
+
+            // Clamp scroll progress between 0 and scrollDistance
+            scrollProgress = Math.max(0, Math.min(scrollProgress, scrollDistance));
+
+            // Calculate progress (0 to 1) with easing
+            const rawProgress = scrollProgress / scrollDistance;
+            const progress = rawProgress; // Can add easing here if needed: Math.pow(rawProgress, 0.9)
+            
+            // Update progress bar with smooth transition
+            scrollProgressBar.style.width = (progress * 100) + '%';
+            
+            // Set target video time (will be smoothly interpolated by animation loop)
+            if (introVideo.duration) {
+                targetVideoTime = introVideo.duration * progress;
+            }
+
+            // Fade scroll hint based on progress
+            if (progress > 0.1) {
+                scrollHint.style.opacity = Math.max(0, 1 - progress);
+            } else {
+                scrollHint.style.opacity = 1;
+            }
+
+            // Complete intro when fully scrolled
+            if (progress >= 0.99) {
+                completeIntro();
+            }
+            
+            lastProgress = progress;
+        }
+
+        function completeIntro() {
+            if (introCompleted) return;
+            introCompleted = true;
+            
+            // Cancel animation frame loop
+            if (animationFrameId) {
+                cancelAnimationFrame(animationFrameId);
+            }
+            
+            // Remove intro active class to allow body scrolling
+            body.classList.remove('intro-active');
+            
+            // Fade out intro container
+            introContainer.classList.add('completed');
+            mainContent.classList.add('visible');
+            
+            // Remove intro container after animation (or immediately on mobile)
+            setTimeout(() => {
+                introContainer.style.display = 'none';
+            }, isMobileDevice ? 0 : 500);
+            
+            // Start 3D animation
+            init3D();
+            animate();
+        }
+
+        // Mouse wheel scroll (both directions) - Desktop only
+        if (!isMobileDevice) {
+            window.addEventListener('wheel', (e) => {
+                if (!introCompleted) {
+                    e.preventDefault();
+                    
+                    // Positive deltaY = scroll down, negative = scroll up
+                    if (e.deltaY > 0) {
+                        scrollProgress += Math.abs(e.deltaY); // Forward
+                    } else {
+                        scrollProgress -= Math.abs(e.deltaY); // Backward
+                    }
+                    
+                    updateVideoProgress();
+                }
+            }, { passive: false });
+
+            // Touch scroll for mobile (both directions)
+            let touchStartY = 0;
+            let touchCurrentY = 0;
+            let lastTouchY = 0;
+
+            window.addEventListener('touchstart', (e) => {
+                if (!introCompleted) {
+                    touchStartY = e.touches[0].clientY;
+                    lastTouchY = touchStartY;
+                }
+            }, { passive: true });
+
+            window.addEventListener('touchmove', (e) => {
+                if (!introCompleted) {
+                    e.preventDefault();
+                    touchCurrentY = e.touches[0].clientY;
+                    const touchDelta = lastTouchY - touchCurrentY;
+                    
+                    // Positive delta = swipe up (scroll down), negative = swipe down (scroll up)
+                    if (touchDelta > 0) {
+                        scrollProgress += touchDelta * 0.5; // Forward
+                    } else {
+                        scrollProgress += touchDelta * 0.5; // Backward (negative value)
+                    }
+                    
+                    updateVideoProgress();
+                    lastTouchY = touchCurrentY;
+                }
+            }, { passive: false });
+        }
+
+        // --- 3D GENERATIVE ART ---
+
+        let scene, camera, renderer, particles, geometry, material;
+        let mouseX = 0, mouseY = 0;
+        const windowHalfX = window.innerWidth / 2;
+        const windowHalfY = window.innerHeight / 2;
+        let scrollY = 0;
+        let targetCameraZ = 1000;
+
+        // Detect mobile devices for performance optimization
+        const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || window.innerWidth < 768;
+        const numParticles = isMobile ? 3000 : 15000; // Reduce particles on mobile
+
+        function init3D() {
+            scene = new THREE.Scene();
+            camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 1, 5000);
+            camera.position.z = targetCameraZ;
+
+            geometry = new THREE.BufferGeometry();
+            const vertices = [];
+
+            for (let i = 0; i < numParticles; i++) {
+                const x = (Math.random() - 0.5) * 2000;
+                const y = (Math.random() - 0.5) * 2000;
+                const z = (Math.random() - 0.5) * 2000;
+                vertices.push(x, y, z);
+            }
+
+            geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+
+            material = new THREE.PointsMaterial({
+                color: 0x8E2DE2, // Accent color
+                size: 2,
+                transparent: true,
+                opacity: 0.7,
+                blending: THREE.AdditiveBlending
+            });
+
+            particles = new THREE.Points(geometry, material);
+            scene.add(particles);
+
+            renderer = new THREE.WebGLRenderer({ 
+                canvas: document.getElementById('three-canvas'),
+                alpha: true // Transparent background
+            });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setClearColor(0x000000, 0); // Transparent
+
+            document.addEventListener('mousemove', onDocumentMouseMove, false);
+            window.addEventListener('resize', onWindowResize, false);
+        }
+
+        function onWindowResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+
+        function onDocumentMouseMove(event) {
+            mouseX = (event.clientX - windowHalfX) * 0.2;
+            mouseY = (event.clientY - windowHalfY) * 0.2;
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            render();
+        }
+
+        function render() {
+            const time = Date.now() * 0.0001;
+
+            // Lerp camera Z position for smooth scrolling
+            camera.position.z += (targetCameraZ - camera.position.z) * 0.05;
+
+            // Mouse interaction
+            camera.position.x += (mouseX - camera.position.x) * 0.05;
+            camera.position.y += (-mouseY - camera.position.y) * 0.05;
+            camera.lookAt(scene.position);
+
+            // Particle animation
+            particles.rotation.x = time * 0.2;
+            particles.rotation.y = time * 0.1;
+
+            renderer.render(scene, camera);
+        }
+
+        // --- SCROLL-BASED ANIMATIONS ---
+
+        function handleScroll() {
+            scrollY = window.scrollY;
+
+            // 1. Control 3D Camera Zoom on scroll
+            const scrollPercent = scrollY / (document.body.scrollHeight - window.innerHeight);
+            targetCameraZ = 1000 - (scrollPercent * 1200); // Zoom in
+            
+            // 2. Animate content fade-ins
+            const fadeElems = document.querySelectorAll('.fade-in');
+            fadeElems.forEach(el => {
+                const elTop = el.getBoundingClientRect().top;
+                const elBottom = el.getBoundingClientRect().bottom;
+                
+                // Check if element is in viewport
+                if (elTop < window.innerHeight * 0.9 && elBottom > 0) {
+                    el.classList.add('visible');
+                } else {
+                    // Optional: remove to keep elements faded in once seen
+                    // el.classList.remove('visible'); 
+                }
+            });
+        }
+        
+        // --- TERMINAL LOGIC ---
+        // UPDATE: Added all Terminal JS
+        
+        const terminal = document.getElementById('terminal');
+        const terminalBody = document.getElementById('terminal-body');
+        const terminalInput = document.getElementById('terminal-input');
+        
+        const welcomeMessage = "Welcome to the Vibe Coder Terminal.\nType 'help' to see available commands.\n";
+        let isTerminalOpen = false;
+        let matrixInterval = null;
+        let fireworksInterval = null;
+        let discoMode = false;
+
+        function toggleTerminal() {
+            isTerminalOpen = !isTerminalOpen;
+            terminal.classList.toggle('open');
+            if (isTerminalOpen) {
+                printToTerminal(welcomeMessage, 'response', true);
+                terminalInput.focus();
+            }
+        }
+
+        function printToTerminal(text, type = 'response', isWelcome = false) {
+            const output = document.createElement('div');
+            output.classList.add('terminal-output');
+            
+            if (!isWelcome) {
+                const commandEl = document.createElement('div');
+                commandEl.classList.add('command');
+                commandEl.textContent = `> ${terminalInput.value}`;
+                output.appendChild(commandEl);
+            }
+            
+            const responseEl = document.createElement('div');
+            responseEl.classList.add(type);
+            responseEl.textContent = text;
+            output.appendChild(responseEl);
+            
+            terminalBody.appendChild(output);
+            terminalBody.scrollTop = terminalBody.scrollHeight; // Auto-scroll to bottom
+        }
+
+        // Matrix Effect
+        function startMatrix() {
+            const canvas = document.getElementById('matrix-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            canvas.classList.add('active');
+
+            const chars = 'アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン01';
+            const fontSize = 16;
+            const columns = canvas.width / fontSize;
+            const drops = Array(Math.floor(columns)).fill(1);
+
+            function draw() {
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.fillStyle = '#0F0';
+                ctx.font = fontSize + 'px monospace';
+
+                for (let i = 0; i < drops.length; i++) {
+                    const text = chars[Math.floor(Math.random() * chars.length)];
+                    ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+                    
+                    if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                        drops[i] = 0;
+                    }
+                    drops[i]++;
+                }
+            }
+
+            matrixInterval = setInterval(draw, 33);
+        }
+
+        function stopMatrix() {
+            const canvas = document.getElementById('matrix-canvas');
+            canvas.classList.remove('active');
+            if (matrixInterval) {
+                clearInterval(matrixInterval);
+                matrixInterval = null;
+            }
+        }
+
+        // Fireworks Effect
+        function startFireworks() {
+            const canvas = document.getElementById('fireworks-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            canvas.classList.add('active');
+
+            const particles = [];
+            const colors = ['#8E2DE2', '#4A00E0', '#FF6B6B', '#4ECDC4', '#FFE66D', '#FF006E'];
+
+            function createFirework() {
+                const x = Math.random() * canvas.width;
+                const y = Math.random() * canvas.height * 0.7;
+                const particleCount = 50;
+                
+                for (let i = 0; i < particleCount; i++) {
+                    particles.push({
+                        x: x,
+                        y: y,
+                        vx: (Math.random() - 0.5) * 10,
+                        vy: (Math.random() - 0.5) * 10,
+                        life: 1,
+                        color: colors[Math.floor(Math.random() * colors.length)]
+                    });
+                }
+            }
+
+            function draw() {
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.1)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                particles.forEach((p, index) => {
+                    ctx.fillStyle = p.color;
+                    ctx.globalAlpha = p.life;
+                    ctx.fillRect(p.x, p.y, 3, 3);
+                    
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += 0.1; // Gravity
+                    p.life -= 0.01;
+                    
+                    if (p.life <= 0) {
+                        particles.splice(index, 1);
+                    }
+                });
+                
+                ctx.globalAlpha = 1;
+            }
+
+            const drawInterval = setInterval(draw, 16);
+            const createInterval = setInterval(createFirework, 500);
+            
+            fireworksInterval = { draw: drawInterval, create: createInterval };
+        }
+
+        function stopFireworks() {
+            const canvas = document.getElementById('fireworks-canvas');
+            canvas.classList.remove('active');
+            if (fireworksInterval) {
+                clearInterval(fireworksInterval.draw);
+                clearInterval(fireworksInterval.create);
+                fireworksInterval = null;
+            }
+        }
+
+        // Disco Mode
+        function toggleDisco() {
+            discoMode = !discoMode;
+            document.body.classList.toggle('disco-mode');
+        }
+
+        function handleCommand(command) {
+            let response = '';
+            let type = 'response';
+
+            switch (command.toLowerCase()) {
+                case 'help':
+                    response = `Available commands:
+<span class="help-command">help</span>           - Shows this help message.
+<span class="help-command">ls projects</span>    - Lists all projects.
+<span class="help-command">cat philosophy</span> - Reads my coding philosophy.
+<span class="help-command">cat process</span>    - Reads my AI collaboration process.
+<span class="help-command">cat toolkit</span>    - Lists my main tech stack.
+<span class="help-command">contact</span>        - Shows my contact email.
+<span class="help-command">clear</span>          - Clears the terminal.
+<span class="help-command">close</span>          - Closes the terminal.
+
+<span style="color: #50fa7b;">🎨 Fun Commands:</span>
+<span class="help-command">matrix</span>         - Toggle Matrix effect.
+<span class="help-command">fireworks</span>      - Toggle fireworks effect.
+<span class="help-command">disco</span>          - Toggle disco mode.
+<span class="help-command">moon</span>           - Toggle moon game.
+<span class="help-command">vibe</span>           - Check the vibe.
+<span class="help-command">whoami</span>         - Who are you?
+<span class="help-command">sudo rm -rf /</span>  - Don't even think about it.`;
+                    break;
+                case 'ls projects':
+                    const projects = Array.from(document.querySelectorAll('.project-card h3'));
+                    response = "Projects:\n" + projects.map(p => `- ${p.textContent}`).join('\n');
+                    break;
+                case 'cat philosophy':
+                    response = document.querySelector('#bento-philosophy p').innerText;
+                    break;
+                case 'cat process':
+                    response = Array.from(document.querySelectorAll('#bento-process li')).map(li => `- ${li.innerText}`).join('\n');
+                    break;
+                case 'cat toolkit':
+                    response = Array.from(document.querySelectorAll('#bento-toolkit span')).map(s => s.innerText).join(', ');
+                    break;
+                case 'contact':
+                    response = "You can reach me at: hnsdcstr.work@gmail.com";
+                    type = 'info';
+                    break;
+                case 'matrix':
+                    if (matrixInterval) {
+                        stopMatrix();
+                        response = "Matrix effect stopped. Welcome back to reality.";
+                        type = 'success';
+                    } else {
+                        startMatrix();
+                        response = "Matrix effect activated. Follow the white rabbit...";
+                        type = 'success';
+                    }
+                    break;
+                case 'fireworks':
+                    if (fireworksInterval) {
+                        stopFireworks();
+                        response = "Fireworks stopped. Show's over!";
+                        type = 'success';
+                    } else {
+                        startFireworks();
+                        response = "🎆 Fireworks activated! Enjoy the show!";
+                        type = 'success';
+                    }
+                    break;
+                case 'disco':
+                    toggleDisco();
+                    response = discoMode ? "🕺 DISCO MODE ACTIVATED! Let's party!" : "Disco mode deactivated. Back to work.";
+                    type = 'success';
+                    break;
+                case 'moon':
+                    const moonToggle = document.getElementById('spaceship-toggle');
+                    if (moonToggle) {
+                        moonToggle.click();
+                        response = "🌙 Moon game toggled! Use WASD to move.";
+                        type = 'success';
+                    }
+                    break;
+                case 'vibe':
+                    response = "✨ The vibe is immaculate. You're doing great! Keep coding! ✨";
+                    type = 'success';
+                    break;
+                case 'whoami':
+                    response = "You are a curious visitor exploring Hans Loren's portfolio.\nBut more importantly, you're awesome! 😎";
+                    type = 'info';
+                    break;
+                case 'sudo rm -rf /':
+                    response = "Nice try! 😂 But you don't have permission to destroy my portfolio.\nError: Operation not permitted (and never will be).";
+                    type = 'error';
+                    break;
+                case 'clear':
+                    terminalBody.innerHTML = '';
+                    printToTerminal("Terminal cleared.", 'response', true);
+                    return; // Skip default print
+                case 'close':
+                    toggleTerminal();
+                    return; // Skip default print
+                case '':
+                    return; // Skip empty commands
+                default:
+                    response = `Error: Command not found: "${command}". Type 'help' for a list of commands.`;
+                    type = 'error';
+                    break;
+            }
+            
+            printToTerminal(response, type);
+            // Hacky way to render HTML in the response
+            if (command.toLowerCase() === 'help') {
+                terminalBody.lastChild.lastChild.innerHTML = response;
+            }
+        }
+
+        // --- EVENT LISTENERS ---
+
+        // Mobile Menu Listeners
+        const hamburgerBtn = document.getElementById('hamburger-btn');
+        const closeMenuBtn = document.getElementById('close-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const mobileMenuOverlay = document.getElementById('mobile-menu-overlay');
+        const mobileMenuLinks = document.querySelectorAll('.mobile-menu-link');
+
+        function openMobileMenu() {
+            mobileMenu.classList.add('open');
+            mobileMenuOverlay.classList.add('open');
+            hamburgerBtn.classList.add('open');
+            document.body.style.overflow = 'hidden'; // Prevent scrolling
+        }
+
+        function closeMobileMenu() {
+            mobileMenu.classList.remove('open');
+            mobileMenuOverlay.classList.remove('open');
+            hamburgerBtn.classList.remove('open');
+            document.body.style.overflow = ''; // Restore scrolling
+        }
+
+        hamburgerBtn.addEventListener('click', openMobileMenu);
+        closeMenuBtn.addEventListener('click', closeMobileMenu);
+        mobileMenuOverlay.addEventListener('click', closeMobileMenu);
+        
+        // Close menu when clicking a link
+        mobileMenuLinks.forEach(link => {
+            link.addEventListener('click', closeMobileMenu);
+        });
+
+        // Terminal Listeners
+        window.addEventListener('keydown', (e) => {
+            if (e.key === '`') {
+                e.preventDefault(); // Prevent typing the backtick
+                toggleTerminal();
+            }
+        });
+
+        terminalInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && terminalInput.value.trim() !== '') {
+                const command = terminalInput.value.trim();
+                handleCommand(command);
+                terminalInput.value = '';
+            }
+        });
+
+        // Scroll Listener
+        window.addEventListener('scroll', handleScroll, { passive: true });
+        
+        // Initial setup
+        document.addEventListener('DOMContentLoaded', () => {
+            // Don't initialize 3D until intro is complete on desktop
+            // init3D() and animate() are now called in completeIntro()
+            handleScroll(); // Run once on load to show visible elements
+            initInteractiveFeatures(); // Initialize all interactive features
+        });
+
+        // --- INTERACTIVE FEATURES ---
+        function initInteractiveFeatures() {
+            // Cursor particle effect (desktop only)
+            if (!isMobileDevice) {
+                document.addEventListener('mousemove', createCursorParticle);
+            }
+
+            // Expandable about cards
+            const expandableCards = document.querySelectorAll('.expandable-card');
+            expandableCards.forEach(card => {
+                card.addEventListener('click', () => {
+                    card.classList.toggle('expanded');
+                });
+            });
+
+            // Initialize About Me interactions
+            initAboutMeInteractions();
+
+            // Initialize Philosophy & Process interactions
+            initPhilosophyInteractions();
+
+            // Initialize Projects interactions
+            initProjectsInteractions();
+
+            // Initialize Contact interactions
+            initContactInteractions();
+
+            // Initialize hero interactions
+            initHeroInteractions();
+        }
+
+        // Contact Section - Social Orbit, Contact Form
+        function initContactInteractions() {
+            const emailButton = document.getElementById('email-button');
+            const formContainer = document.getElementById('contact-form-container');
+            
+            // Show form when email button is clicked
+            if (emailButton && formContainer) {
+                emailButton.addEventListener('click', function() {
+                    formContainer.classList.add('visible');
+                    setTimeout(() => {
+                        formContainer.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }, 100);
+                });
+            }
+
+            // Social Media Orbit (Auto-rotating)
+            const orbitCanvas = document.getElementById('orbit-canvas');
+            const githubIcon = document.getElementById('github-icon');
+            const linkedinIcon = document.getElementById('linkedin-icon');
+            const twitterIcon = document.getElementById('twitter-icon');
+            const socialIcons = [githubIcon, linkedinIcon, twitterIcon];
+
+            if (orbitCanvas && socialIcons.every(icon => icon)) {
+                const ctx = orbitCanvas.getContext('2d');
+                const container = document.getElementById('social-orbit');
+                orbitCanvas.width = container.offsetWidth;
+                orbitCanvas.height = container.offsetHeight;
+
+                const centerX = orbitCanvas.width / 2;
+                const centerY = orbitCanvas.height / 2;
+                
+                // Position icons far from center (250px radius) with different speeds
+                const orbits = [
+                    { icon: githubIcon, angle: 0, radius: 250, speed: 0.5 },
+                    { icon: linkedinIcon, angle: 2.09, radius: 250, speed: 0.7 },
+                    { icon: twitterIcon, angle: 4.18, radius: 250, speed: 0.6 }
+                ];
+
+                let hoveredIcon = null;
+
+                socialIcons.forEach((icon, index) => {
+                    // Hover to pause orbit
+                    icon.addEventListener('mouseenter', function() {
+                        hoveredIcon = this;
+                    });
+                    icon.addEventListener('mouseleave', function() {
+                        hoveredIcon = null;
+                    });
+
+                    // Click - fly away and open link
+                    icon.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        this.classList.add('flying');
+                        const url = this.dataset.url;
+                        setTimeout(() => {
+                            if (url) window.open(url, '_blank');
+                        }, 500);
+                        setTimeout(() => {
+                            this.classList.remove('flying');
+                            this.style.display = 'none';
+                            setTimeout(() => {
+                                this.style.display = 'flex';
+                            }, 2000);
+                        }, 1000);
+                    });
+                });
+
+                function animateOrbits() {
+                    ctx.clearRect(0, 0, orbitCanvas.width, orbitCanvas.height);
+
+                    // Draw constellation lines
+                    ctx.strokeStyle = 'rgba(142, 45, 226, 0.2)';
+                    ctx.lineWidth = 1;
+                    for (let i = 0; i < orbits.length; i++) {
+                        for (let j = i + 1; j < orbits.length; j++) {
+                            const x1 = centerX + orbits[i].radius * Math.cos(orbits[i].angle);
+                            const y1 = centerY + orbits[i].radius * Math.sin(orbits[i].angle);
+                            const x2 = centerX + orbits[j].radius * Math.cos(orbits[j].angle);
+                            const y2 = centerY + orbits[j].radius * Math.sin(orbits[j].angle);
+                            
+                            ctx.beginPath();
+                            ctx.moveTo(x1, y1);
+                            ctx.lineTo(x2, y2);
+                            ctx.stroke();
+                        }
+                    }
+
+                    // Update positions
+                    orbits.forEach(orbit => {
+                        // Only rotate if not hovered
+                        if (orbit.icon !== hoveredIcon) {
+                            orbit.angle += orbit.speed * 0.01;
+                        }
+
+                        const x = centerX + orbit.radius * Math.cos(orbit.angle);
+                        const y = centerY + orbit.radius * Math.sin(orbit.angle);
+
+                        // Adjust for larger icon size (80px / 2 = 40px)
+                        orbit.icon.style.left = (x - 40) + 'px';
+                        orbit.icon.style.top = (y - 40) + 'px';
+                    });
+
+                    requestAnimationFrame(animateOrbits);
+                }
+
+                if (!isMobileDevice) {
+                    animateOrbits();
+                }
+            }
+
+            // Contact Form with Validation
+            const contactForm = document.getElementById('contact-form');
+            const nameInput = document.getElementById('name');
+            const emailInput = document.getElementById('email');
+            const messageInput = document.getElementById('message');
+            const submitBtn = contactForm ? contactForm.querySelector('.submit-btn') : null;
+            const closeFormBtn = document.getElementById('close-form-btn');
+            const charCounter = document.getElementById('char-counter');
+            const typingIndicator = document.getElementById('typing-indicator');
+
+            // Close form button
+            if (closeFormBtn && formContainer) {
+                closeFormBtn.addEventListener('click', function() {
+                    formContainer.classList.remove('visible');
+                });
+            }
+
+            // Close form with ESC key
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape' && formContainer.classList.contains('visible')) {
+                    formContainer.classList.remove('visible');
+                }
+            });
+
+            // Character counter for message
+            if (messageInput && charCounter) {
+                messageInput.addEventListener('input', function() {
+                    const length = this.value.length;
+                    const maxLength = this.getAttribute('maxlength') || 500;
+                    charCounter.textContent = `${length} / ${maxLength}`;
+                    
+                    // Color coding
+                    charCounter.classList.remove('warning', 'limit');
+                    if (length > maxLength * 0.9) {
+                        charCounter.classList.add('limit');
+                    } else if (length > maxLength * 0.75) {
+                        charCounter.classList.add('warning');
+                    }
+                });
+            }
+
+            // Typing indicator
+            let typingTimeout;
+            [nameInput, emailInput, messageInput].forEach(input => {
+                if (input && typingIndicator) {
+                    input.addEventListener('input', function() {
+                        typingIndicator.classList.add('active');
+                        clearTimeout(typingTimeout);
+                        typingTimeout = setTimeout(() => {
+                            typingIndicator.classList.remove('active');
+                        }, 1000);
+                    });
+                }
+            });
+
+            if (contactForm) {
+                // Real-time validation
+                function validateInput(input) {
+                    const value = input.value.trim();
+                    
+                    if (input.type === 'email') {
+                        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                        if (value && emailRegex.test(value)) {
+                            input.classList.remove('invalid');
+                            input.classList.add('valid');
+                        } else if (value) {
+                            input.classList.remove('valid');
+                            input.classList.add('invalid');
+                        } else {
+                            input.classList.remove('valid', 'invalid');
+                        }
+                    } else if (input.tagName === 'TEXTAREA') {
+                        const minLength = input.getAttribute('minlength') || 10;
+                        if (value.length >= minLength) {
+                            input.classList.remove('invalid');
+                            input.classList.add('valid');
+                        } else if (value) {
+                            input.classList.remove('valid');
+                            input.classList.add('invalid');
+                        } else {
+                            input.classList.remove('valid', 'invalid');
+                        }
+                    } else {
+                        const minLength = input.getAttribute('minlength') || 2;
+                        if (value.length >= minLength) {
+                            input.classList.remove('invalid');
+                            input.classList.add('valid');
+                        } else if (value) {
+                            input.classList.remove('valid');
+                            input.classList.add('invalid');
+                        } else {
+                            input.classList.remove('valid', 'invalid');
+                        }
+                    }
+                }
+
+                [nameInput, emailInput, messageInput].forEach(input => {
+                    if (input) {
+                        input.addEventListener('input', () => validateInput(input));
+                        input.addEventListener('blur', () => validateInput(input));
+                    }
+                });
+
+                // Form submission with particle burst
+                contactForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+
+                    // Validate all fields
+                    const isValid = nameInput.classList.contains('valid') &&
+                                  emailInput.classList.contains('valid') &&
+                                  messageInput.classList.contains('valid');
+
+                    if (!isValid) {
+                        [nameInput, emailInput, messageInput].forEach(input => {
+                            validateInput(input);
+                        });
+                        return;
+                    }
+
+                    // Loading state
+                    submitBtn.classList.add('loading');
+                    submitBtn.querySelector('.btn-text').textContent = 'Sending...';
+
+                    // Simulate sending (replace with actual API call)
+                    setTimeout(() => {
+                        // Success state
+                        submitBtn.classList.remove('loading');
+                        submitBtn.classList.add('success');
+                        submitBtn.querySelector('.btn-text').style.display = 'none';
+
+                        // Create particle burst
+                        const rect = submitBtn.getBoundingClientRect();
+                        const centerX = rect.left + rect.width / 2;
+                        const centerY = rect.top + rect.height / 2;
+
+                        for (let i = 0; i < 50; i++) {
+                            const particle = document.createElement('div');
+                            particle.className = 'success-particle';
+                            
+                            const colors = ['#8E2DE2', '#4A00E0', '#10b981', '#A445ED'];
+                            particle.style.background = colors[Math.floor(Math.random() * colors.length)];
+                            
+                            const angle = (Math.PI * 2 * i) / 50;
+                            const velocity = 100 + Math.random() * 100;
+                            const tx = Math.cos(angle) * velocity;
+                            const ty = Math.sin(angle) * velocity;
+                            
+                            particle.style.left = centerX + 'px';
+                            particle.style.top = centerY + 'px';
+                            particle.style.setProperty('--tx', tx + 'px');
+                            particle.style.setProperty('--ty', ty + 'px');
+                            
+                            document.body.appendChild(particle);
+                            
+                            requestAnimationFrame(() => {
+                                particle.style.animation = 'particleBurst 1s ease-out forwards';
+                            });
+                            
+                            setTimeout(() => particle.remove(), 1000);
+                        }
+
+                        // Reset form after delay
+                        setTimeout(() => {
+                            contactForm.reset();
+                            [nameInput, emailInput, messageInput].forEach(input => {
+                                input.classList.remove('valid', 'invalid');
+                            });
+                            submitBtn.classList.remove('success');
+                            submitBtn.querySelector('.btn-text').style.display = 'inline';
+                            submitBtn.querySelector('.btn-text').textContent = 'Send Message';
+                            
+                            // Close form after successful submission
+                            formContainer.classList.remove('visible');
+                        }, 3000);
+                    }, 2000);
+                });
+            }
+        }
+
+        // Projects Section - Particle Explosion & Bento Expansion
+        function initProjectsInteractions() {
+            const projectCards = document.querySelectorAll('.project-card');
+            let expandedCard = null;
+
+            // Particle explosion effect
+            function createParticleExplosion(x, y, card) {
+                const particleCount = 30;
+                const colors = ['#8E2DE2', '#4A00E0', '#A445ED', '#6B21E8'];
+                
+                for (let i = 0; i < particleCount; i++) {
+                    const particle = document.createElement('div');
+                    particle.className = 'particle';
+                    
+                    const angle = (Math.PI * 2 * i) / particleCount;
+                    const velocity = 150 + Math.random() * 150;
+                    const tx = Math.cos(angle) * velocity;
+                    const ty = Math.sin(angle) * velocity;
+                    
+                    particle.style.left = x + 'px';
+                    particle.style.top = y + 'px';
+                    particle.style.background = colors[Math.floor(Math.random() * colors.length)];
+                    particle.style.setProperty('--tx', tx + 'px');
+                    particle.style.setProperty('--ty', ty + 'px');
+                    
+                    document.body.appendChild(particle);
+                    
+                    requestAnimationFrame(() => {
+                        particle.classList.add('exploding');
+                    });
+                    
+                    setTimeout(() => particle.remove(), 1000);
+                }
+            }
+
+            // Tech icon orbit effect
+            function createTechIconOrbit(card, projectId) {
+                const icons = {
+                    'esilangan': ['fa-mobile-alt', 'fa-fire', 'fa-database'],
+                    'balai': ['fa-react', 'fa-html5', 'fa-database'],
+                    'taskaroll': ['fa-react', 'fa-html5', 'fa-git-alt']
+                };
+                
+                const projectIcons = icons[projectId] || [];
+                const rect = card.getBoundingClientRect();
+                const centerX = rect.left + rect.width / 2;
+                const centerY = rect.top + rect.height / 2;
+                
+                projectIcons.forEach((iconClass, index) => {
+                    setTimeout(() => {
+                        const icon = document.createElement('div');
+                        icon.className = 'tech-icon-orbit orbiting';
+                        icon.innerHTML = `<i class="fas ${iconClass}"></i>`;
+                        icon.style.left = centerX + 'px';
+                        icon.style.top = centerY + 'px';
+                        icon.style.animationDelay = (index * 0.2) + 's';
+                        
+                        document.body.appendChild(icon);
+                        setTimeout(() => icon.remove(), 3000);
+                    }, index * 100);
+                });
+            }
+
+            // Expand/shrink cards
+            function expandCard(card) {
+                if (expandedCard === card) return;
+                
+                // Close any currently expanded card
+                if (expandedCard) {
+                    closeExpandedProject(expandedCard.querySelector('.close-expand-btn'));
+                    return;
+                }
+                
+                const projectId = card.dataset.project;
+                const rect = card.getBoundingClientRect();
+                const centerX = rect.left + rect.width / 2;
+                const centerY = rect.top + rect.height / 2;
+                
+                // Particle explosion
+                if (!isMobileDevice) {
+                    createParticleExplosion(centerX, centerY, card);
+                    createTechIconOrbit(card, projectId);
+                }
+                
+                // Expand card
+                card.classList.add('expanded');
+                expandedCard = card;
+                
+                // Shrink other cards
+                projectCards.forEach(otherCard => {
+                    if (otherCard !== card) {
+                        otherCard.classList.add('shrunk');
+                    }
+                });
+                
+                // Scroll to expanded card
+                setTimeout(() => {
+                    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }, 100);
+            }
+
+            // Close expanded card
+            window.closeExpandedProject = function(button) {
+                const card = button ? button.closest('.project-card') : expandedCard;
+                if (!card) return;
+                
+                card.classList.remove('expanded');
+                expandedCard = null;
+                
+                // Restore other cards
+                projectCards.forEach(otherCard => {
+                    otherCard.classList.remove('shrunk');
+                });
+            };
+
+            // Add click listeners
+            projectCards.forEach(card => {
+                card.addEventListener('click', function(e) {
+                    // Don't expand if clicking on a link or button
+                    if (e.target.closest('a') || e.target.closest('.close-expand-btn')) return;
+                    expandCard(this);
+                });
+            });
+
+            // Close on escape key
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && expandedCard) {
+                    closeExpandedProject();
+                }
+            });
+        }
+
+        // Philosophy & Process interactive features
+        function initPhilosophyInteractions() {
+            // Vibe Mode Toggle (Option 5)
+            const vibeToggle = document.getElementById('vibe-toggle');
+            const traditionalView = document.getElementById('traditional-view');
+            const vibeView = document.getElementById('vibe-view');
+            const labelLeft = document.getElementById('mode-label-left');
+            const labelRight = document.getElementById('mode-label-right');
+
+            if (vibeToggle) {
+                vibeToggle.addEventListener('click', function() {
+                    this.classList.toggle('active');
+                    
+                    if (this.classList.contains('active')) {
+                        // Switch to Vibe Mode
+                        traditionalView.classList.remove('active');
+                        setTimeout(() => {
+                            traditionalView.style.display = 'none';
+                            vibeView.style.display = 'block';
+                            setTimeout(() => vibeView.classList.add('active'), 50);
+                        }, 300);
+                        labelLeft.classList.remove('text-accent');
+                        labelRight.classList.add('text-accent');
+                    } else {
+                        // Switch to Traditional Mode
+                        vibeView.classList.remove('active');
+                        setTimeout(() => {
+                            vibeView.style.display = 'none';
+                            traditionalView.style.display = 'block';
+                            setTimeout(() => traditionalView.classList.add('active'), 50);
+                        }, 300);
+                        labelLeft.classList.add('text-accent');
+                        labelRight.classList.remove('text-accent');
+                    }
+                });
+
+                // Start with Vibe Mode active
+                setTimeout(() => {
+                    vibeToggle.click();
+                }, 500);
+            }
+
+            // Interactive Workflow Steps (Option 3)
+            const workflowSteps = document.querySelectorAll('.workflow-step');
+            let currentStep = 0;
+
+            function activateStep(index) {
+                workflowSteps.forEach((step, i) => {
+                    step.classList.toggle('active', i === index);
+                });
+            }
+
+            // Auto-cycle through steps
+            function startWorkflowCycle() {
+                setInterval(() => {
+                    currentStep = (currentStep + 1) % workflowSteps.length;
+                    activateStep(currentStep);
+                }, 3000); // Change step every 3 seconds
+            }
+
+            // Click to select step
+            workflowSteps.forEach((step, index) => {
+                step.addEventListener('click', function() {
+                    currentStep = index;
+                    activateStep(currentStep);
+                });
+            });
+
+            // Start auto-cycling
+            if (workflowSteps.length > 0) {
+                startWorkflowCycle();
+            }
+
+            // Tech Stack Particle Connections (Option 6)
+            const canvas = document.getElementById('tech-canvas');
+            const techContainer = document.getElementById('tech-stack-container');
+            
+            if (canvas && techContainer) {
+                const ctx = canvas.getContext('2d');
+                const techBadges = techContainer.querySelectorAll('.tech-badge');
+                let hoveredBadge = null;
+
+                // Set canvas size
+                function resizeCanvas() {
+                    const rect = techContainer.parentElement.getBoundingClientRect();
+                    canvas.width = rect.width;
+                    canvas.height = rect.height;
+                }
+                resizeCanvas();
+                window.addEventListener('resize', resizeCanvas);
+
+                // Get badge positions
+                function getBadgeCenter(badge) {
+                    const rect = badge.getBoundingClientRect();
+                    const containerRect = techContainer.parentElement.getBoundingClientRect();
+                    return {
+                        x: rect.left + rect.width / 2 - containerRect.left,
+                        y: rect.top + rect.height / 2 - containerRect.top
+                    };
+                }
+
+                // Draw connections
+                function drawConnections() {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    
+                    if (!hoveredBadge) return;
+
+                    const hoveredPos = getBadgeCenter(hoveredBadge);
+                    
+                    // Draw lines to other badges
+                    techBadges.forEach(badge => {
+                        if (badge === hoveredBadge) return;
+                        
+                        const pos = getBadgeCenter(badge);
+                        const distance = Math.sqrt(
+                            Math.pow(pos.x - hoveredPos.x, 2) + 
+                            Math.pow(pos.y - hoveredPos.y, 2)
+                        );
+                        
+                        // Only draw if within range
+                        if (distance < 400) {
+                            const opacity = 1 - (distance / 400);
+                            
+                            // Draw line
+                            ctx.beginPath();
+                            ctx.moveTo(hoveredPos.x, hoveredPos.y);
+                            ctx.lineTo(pos.x, pos.y);
+                            ctx.strokeStyle = `rgba(142, 45, 226, ${opacity * 0.5})`;
+                            ctx.lineWidth = 2;
+                            ctx.stroke();
+                            
+                            // Draw particle
+                            ctx.beginPath();
+                            ctx.arc(pos.x, pos.y, 4, 0, Math.PI * 2);
+                            ctx.fillStyle = `rgba(142, 45, 226, ${opacity})`;
+                            ctx.fill();
+                        }
+                    });
+
+                    // Draw central glow
+                    const gradient = ctx.createRadialGradient(
+                        hoveredPos.x, hoveredPos.y, 0,
+                        hoveredPos.x, hoveredPos.y, 50
+                    );
+                    gradient.addColorStop(0, 'rgba(142, 45, 226, 0.3)');
+                    gradient.addColorStop(1, 'rgba(142, 45, 226, 0)');
+                    ctx.fillStyle = gradient;
+                    ctx.fillRect(hoveredPos.x - 50, hoveredPos.y - 50, 100, 100);
+                }
+
+                // Add hover listeners
+                techBadges.forEach(badge => {
+                    badge.addEventListener('mouseenter', function() {
+                        hoveredBadge = this;
+                    });
+                    
+                    badge.addEventListener('mouseleave', function() {
+                        hoveredBadge = null;
+                    });
+                });
+
+                // Animation loop
+                function animate() {
+                    drawConnections();
+                    requestAnimationFrame(animate);
+                }
+                
+                if (!isMobileDevice) {
+                    animate();
+                }
+            }
+        }
+
+        // About Me section interactive effects
+        function initAboutMeInteractions() {
+            const aboutCards = document.querySelectorAll('#about .expandable-card');
+            const skillItems = document.querySelectorAll('#about .skill-item');
+
+            // Add click-to-expand functionality for About Me cards
+            aboutCards.forEach((card, index) => {
+                card.addEventListener('click', function(e) {
+                    // Don't toggle if clicking on a skill item
+                    if (e.target.closest('.skill-item')) return;
+                    
+                    this.classList.toggle('expanded');
+                });
+
+                // Add slight delay animation on scroll
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            setTimeout(() => {
+                                entry.target.style.opacity = '1';
+                                entry.target.style.transform = 'translateY(0)';
+                            }, index * 100);
+                        }
+                    });
+                }, { threshold: 0.1 });
+
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                card.style.transition = 'all 0.5s ease';
+                observer.observe(card);
+            });
+
+            // Add fun hover effects to skill items
+            skillItems.forEach(item => {
+                item.addEventListener('mouseenter', function() {
+                    const icon = this.querySelector('i');
+                    if (icon) {
+                        icon.style.animation = 'iconBounce 0.5s ease';
+                    }
+                });
+
+                item.addEventListener('animationend', function() {
+                    const icon = this.querySelector('i');
+                    if (icon) {
+                        icon.style.animation = '';
+                    }
+                });
+            });
+        }
+
+        // Hero section interactive effects
+        function initHeroInteractions() {
+            const vibeText = document.getElementById('vibe-text');
+            const coderText = document.getElementById('coder-text');
+            const tagline = document.getElementById('tagline');
+
+            // Make VIBE avoid the cursor
+            if (vibeText && !isMobileDevice) {
+                let vibeX = 0;
+                let vibeY = 0;
+                let targetX = 0;
+                let targetY = 0;
+                const avoidDistance = 150; // Distance at which VIBE starts running away
+                const moveSpeed = 0.15; // How quickly it moves away
+                const maxMove = 100; // Maximum distance it can move
+
+                document.addEventListener('mousemove', (e) => {
+                    const rect = vibeText.getBoundingClientRect();
+                    const vibeCenterX = rect.left + rect.width / 2;
+                    const vibeCenterY = rect.top + rect.height / 2;
+                    
+                    const mouseX = e.clientX;
+                    const mouseY = e.clientY;
+                    
+                    const distX = vibeCenterX - mouseX;
+                    const distY = vibeCenterY - mouseY;
+                    const distance = Math.sqrt(distX * distX + distY * distY);
+                    
+                    if (distance < avoidDistance) {
+                        // Calculate direction to move away from cursor
+                        const angle = Math.atan2(distY, distX);
+                        const force = (avoidDistance - distance) / avoidDistance;
+                        
+                        targetX = Math.cos(angle) * force * maxMove;
+                        targetY = Math.sin(angle) * force * maxMove;
+                    } else {
+                        // Return to original position
+                        targetX = 0;
+                        targetY = 0;
+                    }
+                });
+
+                // Smooth animation loop for VIBE movement
+                function animateVibe() {
+                    vibeX += (targetX - vibeX) * moveSpeed;
+                    vibeY += (targetY - vibeY) * moveSpeed;
+                    
+                    vibeText.style.transform = `translate(${vibeX}px, ${vibeY}px)`;
+                    requestAnimationFrame(animateVibe);
+                }
+                animateVibe();
+            }
+
+            // Split "CODER" into individual letters for interaction
+            if (coderText) {
+                const text = coderText.textContent;
+                coderText.innerHTML = '';
+                text.split('').forEach((char, index) => {
+                    const span = document.createElement('span');
+                    span.className = 'letter';
+                    span.textContent = char;
+                    span.style.animationDelay = `${index * 0.1}s`;
+                    coderText.appendChild(span);
+                });
+            }
+
+            // Split tagline into words for staggered animation
+            if (tagline) {
+                // Just leave the tagline as is, no animation
+                tagline.style.opacity = '1';
+            }
+
+            // Add click effect to VIBE text
+            if (vibeText) {
+                vibeText.addEventListener('click', () => {
+                    createTextExplosion(vibeText);
+                });
+            }
+
+            // Add double-click effect to change colors
+            let colorScheme = 0;
+            const colorSchemes = [
+                ['#8E2DE2', '#4A00E0'], // Purple (default)
+                ['#00F5FF', '#0080FF'], // Cyan
+                ['#FF006E', '#8B00FF'], // Pink/Purple
+                ['#00FF87', '#00D9FF'], // Green/Cyan
+            ];
+
+            document.getElementById('hero').addEventListener('dblclick', () => {
+                colorScheme = (colorScheme + 1) % colorSchemes.length;
+                const [color1, color2] = colorSchemes[colorScheme];
+                document.documentElement.style.setProperty('--dynamic-color-1', color1);
+                document.documentElement.style.setProperty('--dynamic-color-2', color2);
+                
+                // Update gradient
+                if (vibeText) {
+                    vibeText.style.backgroundImage = `linear-gradient(to right, ${color1}, ${color2})`;
+                }
+                
+                // Create celebration particles
+                for (let i = 0; i < 20; i++) {
+                    setTimeout(() => {
+                        createRandomParticle(color1);
+                    }, i * 50);
+                }
+            });
+        }
+
+        // Create text explosion effect
+        function createTextExplosion(element) {
+            const rect = element.getBoundingClientRect();
+            const centerX = rect.left + rect.width / 2;
+            const centerY = rect.top + rect.height / 2;
+            
+            for (let i = 0; i < 15; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'cursor-particle';
+                particle.style.left = centerX + 'px';
+                particle.style.top = centerY + 'px';
+                particle.style.background = `hsl(${Math.random() * 60 + 250}, 80%, 60%)`;
+                
+                const angle = (Math.PI * 2 * i) / 15;
+                const velocity = 100 + Math.random() * 100;
+                const vx = Math.cos(angle) * velocity;
+                const vy = Math.sin(angle) * velocity;
+                
+                particle.style.setProperty('--vx', vx + 'px');
+                particle.style.setProperty('--vy', vy + 'px');
+                
+                document.body.appendChild(particle);
+                
+                let x = 0, y = 0;
+                const animate = () => {
+                    x += vx * 0.016;
+                    y += vy * 0.016;
+                    particle.style.transform = `translate(${x}px, ${y}px)`;
+                };
+                
+                const interval = setInterval(animate, 16);
+                setTimeout(() => {
+                    clearInterval(interval);
+                    particle.remove();
+                }, 800);
+            }
+        }
+
+        // Create random colored particle
+        function createRandomParticle(color) {
+            const particle = document.createElement('div');
+            particle.className = 'cursor-particle';
+            particle.style.left = Math.random() * window.innerWidth + 'px';
+            particle.style.top = Math.random() * window.innerHeight + 'px';
+            particle.style.background = color;
+            particle.style.width = (Math.random() * 10 + 5) + 'px';
+            particle.style.height = particle.style.width;
+            document.body.appendChild(particle);
+            
+            setTimeout(() => particle.remove(), 800);
+        }
+
+        // Cursor particle trail effect
+        function createCursorParticle(e) {
+            // Throttle particle creation
+            if (Math.random() > 0.3) return;
+            
+            const particle = document.createElement('div');
+            particle.className = 'cursor-particle';
+            particle.style.left = e.clientX + 'px';
+            particle.style.top = e.clientY + 'px';
+            document.body.appendChild(particle);
+            
+            setTimeout(() => particle.remove(), 800);
+        }
+
+        // Project Modal Functions
+        const projectData = {
+            esilangan: {
+                title: 'E-Silangan',
+                subtitle: 'Balay Silangan Management System',
+                tech: ['Flutter', 'Flutter Flow', 'Firebase', 'Firestore'],
+                role: 'Full-Stack Developer | System Architect | Project Manager | Researcher',
+                description: 'A comprehensive management system for Balay Silangan rehabilitation center. This project streamlined operations, improved data management, and enhanced communication between staff and residents.',
+                features: [
+                    'Real-time data synchronization across devices',
+                    'User role management and authentication',
+                    'Resident tracking and progress monitoring',
+                    'Report generation and analytics dashboard',
+                    'Mobile-first responsive design'
+                ],
+                challenges: 'Implementing secure data handling for sensitive resident information while maintaining system performance across multiple concurrent users.',
+                github: '#',
+                live: '#'
+            },
+            balai: {
+                title: 'Balai Alegra Resort',
+                subtitle: 'Resort Booking Management System',
+                tech: ['React.js', 'HTML', 'CSS', 'Firestore', 'GIT'],
+                role: 'Full-Stack Developer',
+                description: 'A full-stack resort booking management system that simplifies reservations, payments, and guest management for Balai Alegra Resort.',
+                features: [
+                    'Online booking calendar with real-time availability',
+                    'Payment processing integration',
+                    'Guest management dashboard',
+                    'Booking confirmation and notifications',
+                    'Admin panel for resort management'
+                ],
+                challenges: 'Creating an intuitive booking flow that handles complex reservation rules while providing real-time feedback to users.',
+                github: '#',
+                live: '#'
+            },
+            taskaroll: {
+                title: 'TaskaRoll',
+                subtitle: 'Website Task Tracker',
+                tech: ['React.js', 'HTML', 'CSS', 'GIT'],
+                role: 'Full-Stack Developer',
+                description: 'A simple and effective website task tracker designed to help teams organize, prioritize, and complete their work efficiently.',
+                features: [
+                    'Drag-and-drop task organization',
+                    'Task prioritization and categorization',
+                    'Progress tracking and completion metrics',
+                    'Clean, minimalist interface',
+                    'Local storage for persistent data'
+                ],
+                challenges: 'Balancing simplicity with functionality to create a tool that is both powerful and easy to use.',
+                github: '#',
+                live: '#'
+            }
+        };
+
+        function openProjectModal(projectId) {
+            const modal = document.getElementById('project-modal');
+            const modalBody = document.getElementById('modal-body');
+            const project = projectData[projectId];
+            
+            if (!project) return;
+            
+            modalBody.innerHTML = `
+                <h2 class="text-4xl font-bold mb-2 bg-clip-text text-transparent bg-gradient-to-r from-accent to-accent-dark">${project.title}</h2>
+                <p class="text-xl text-light-text/80 mb-6">${project.subtitle}</p>
+                
+                <div class="mb-6">
+                    <h4 class="text-sm font-semibold text-accent uppercase tracking-wider mb-2">Role</h4>
+                    <p class="text-light-text/80">${project.role}</p>
+                </div>
+                
+                <div class="mb-6">
+                    <h4 class="text-sm font-semibold text-accent uppercase tracking-wider mb-3">Technologies</h4>
+                    <div class="flex flex-wrap gap-2">
+                        ${project.tech.map(tech => `
+                            <span class="bg-accent/20 text-accent font-medium px-3 py-1 rounded-full text-sm border border-accent">
+                                ${tech}
+                            </span>
+                        `).join('')}
+                    </div>
+                </div>
+                
+                <div class="mb-6">
+                    <h4 class="text-sm font-semibold text-accent uppercase tracking-wider mb-2">Description</h4>
+                    <p class="text-light-text/80 leading-relaxed">${project.description}</p>
+                </div>
+                
+                <div class="mb-6">
+                    <h4 class="text-sm font-semibold text-accent uppercase tracking-wider mb-3">Key Features</h4>
+                    <ul class="space-y-2">
+                        ${project.features.map(feature => `
+                            <li class="flex items-start gap-2 text-light-text/80">
+                                <i class="fas fa-check text-accent mt-1"></i>
+                                <span>${feature}</span>
+                            </li>
+                        `).join('')}
+                    </ul>
+                </div>
+                
+                <div class="mb-8">
+                    <h4 class="text-sm font-semibold text-accent uppercase tracking-wider mb-2">Challenges & Solutions</h4>
+                    <p class="text-light-text/80 leading-relaxed">${project.challenges}</p>
+                </div>
+                
+                <div class="flex gap-4">
+                    <a href="${project.github}" class="flex-1 bg-white/10 hover:bg-white/20 text-white font-semibold px-6 py-3 rounded-lg transition-all text-center border border-white/20">
+                        <i class="fab fa-github mr-2"></i> View Code
+                    </a>
+                    <a href="${project.live}" class="flex-1 bg-gradient-to-r from-accent to-accent-dark text-white font-semibold px-6 py-3 rounded-lg shadow-lg hover:scale-105 transition-transform text-center">
+                        <i class="fas fa-external-link-alt mr-2"></i> Live Demo
+                    </a>
+                </div>
+            `;
+            
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeProjectModal() {
+            const modal = document.getElementById('project-modal');
+            modal.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        // Close modal on background click
+        document.getElementById('project-modal').addEventListener('click', (e) => {
+            if (e.target.id === 'project-modal') {
+                closeProjectModal();
+            }
+        });
+
+        // Close modal on Escape key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeProjectModal();
+            }
+        });
+
+        // Spaceship Game - Physics-based Element Collision
+        function initSpaceshipGame() {
+            const spaceship = document.getElementById('spaceship');
+            const toggleBtn = document.getElementById('spaceship-toggle');
+            
+            let isActive = false;
+            let spaceshipX = window.innerWidth / 2;
+            let spaceshipY = window.innerHeight / 2;
+            let velocityX = 0;
+            let velocityY = 0;
+            let rotation = -90; // Pointing right initially
+            
+            const keys = {};
+            const speed = 0.5;
+            const maxSpeed = 8;
+            const friction = 0.95;
+            
+            // Physics objects for elements
+            const physicsElements = new Map();
+            
+            // Toggle spaceship mode
+            toggleBtn.addEventListener('click', function() {
+                isActive = !isActive;
+                const controlTip = document.getElementById('control-tip');
+                
+                if (isActive) {
+                    spaceship.style.display = 'block';
+                    toggleBtn.classList.add('active');
+                    spaceshipX = window.innerWidth / 2;
+                    spaceshipY = window.innerHeight / 2;
+                    velocityX = 0;
+                    velocityY = 0;
+                    updateSpaceshipPosition();
+                    
+                    // Show control tip
+                    controlTip.classList.add('show');
+                    setTimeout(() => {
+                        controlTip.classList.remove('show');
+                    }, 3000);
+                } else {
+                    spaceship.style.display = 'none';
+                    toggleBtn.classList.remove('active');
+                    controlTip.classList.remove('show');
+                    // Reset all physics elements
+                    physicsElements.forEach((physics, element) => {
+                        element.classList.remove('physics-element');
+                        element.style.transform = '';
+                    });
+                    physicsElements.clear();
+                }
+            });
+            
+            // Keyboard controls (WASD)
+            document.addEventListener('keydown', (e) => {
+                if (!isActive) return;
+                const key = e.key.toLowerCase();
+                keys[key] = true;
+                
+                // Show thrust animation
+                if (['w', 'a', 's', 'd'].includes(key)) {
+                    spaceship.classList.add('thrust');
+                    setTimeout(() => spaceship.classList.remove('thrust'), 200);
+                }
+            });
+            
+            document.addEventListener('keyup', (e) => {
+                const key = e.key.toLowerCase();
+                keys[key] = false;
+            });
+            
+            // Get collision-able elements
+            function getCollidableElements() {
+                const selectors = [
+                    'h1', 'h2', 'h3', 'p', 'button:not(#spaceship-toggle)', 
+                    '.card', '.project-card', '.skill-item', '.about-card',
+                    '.workflow-step', '.badge', '.social-icon', 'a', 
+                    '.nav-link', 'img', '.tech-icon'
+                ];
+                
+                const elements = [];
+                selectors.forEach(selector => {
+                    document.querySelectorAll(selector).forEach(el => {
+                        // Skip if already a physics element or if it's not visible
+                        const rect = el.getBoundingClientRect();
+                        if (rect.width > 0 && rect.height > 0) {
+                            elements.push(el);
+                        }
+                    });
+                });
+                
+                return elements;
+            }
+            
+            // Check collision between spaceship and element
+            function checkCollision(element) {
+                const shipRect = spaceship.getBoundingClientRect();
+                const elemRect = element.getBoundingClientRect();
+                
+                return !(shipRect.right < elemRect.left || 
+                        shipRect.left > elemRect.right || 
+                        shipRect.bottom < elemRect.top || 
+                        shipRect.top > elemRect.bottom);
+            }
+            
+            // Apply physics to element
+            function applyPhysicsToElement(element) {
+                if (!physicsElements.has(element)) {
+                    const rect = element.getBoundingClientRect();
+                    element.classList.add('physics-element');
+                    
+                    physicsElements.set(element, {
+                        x: rect.left,
+                        y: rect.top,
+                        vx: 0,
+                        vy: 0,
+                        width: rect.width,
+                        height: rect.height,
+                        rotation: 0,
+                        rotationSpeed: 0
+                    });
+                }
+                
+                const physics = physicsElements.get(element);
+                
+                // Calculate collision force based on spaceship velocity
+                const forceX = velocityX * 2;
+                const forceY = velocityY * 2;
+                
+                physics.vx += forceX;
+                physics.vy += forceY;
+                physics.rotationSpeed += (Math.random() - 0.5) * 10;
+            }
+            
+            // Update physics
+            function updatePhysics() {
+                physicsElements.forEach((physics, element) => {
+                    // Apply gravity and friction
+                    physics.vy += 0.3; // Gravity
+                    physics.vx *= 0.98; // Air resistance
+                    physics.vy *= 0.98;
+                    physics.rotationSpeed *= 0.95;
+                    
+                    // Update position
+                    physics.x += physics.vx;
+                    physics.y += physics.vy;
+                    physics.rotation += physics.rotationSpeed;
+                    
+                    // Bounce off screen edges
+                    if (physics.x < 0) {
+                        physics.x = 0;
+                        physics.vx *= -0.6;
+                    }
+                    if (physics.x + physics.width > window.innerWidth) {
+                        physics.x = window.innerWidth - physics.width;
+                        physics.vx *= -0.6;
+                    }
+                    if (physics.y < 0) {
+                        physics.y = 0;
+                        physics.vy *= -0.6;
+                    }
+                    if (physics.y > window.innerHeight + 200) {
+                        // Reset element if it falls too far
+                        element.classList.remove('physics-element');
+                        element.style.transform = '';
+                        physicsElements.delete(element);
+                        return;
+                    }
+                    
+                    // Apply transform
+                    element.style.transform = `translate(${physics.x}px, ${physics.y}px) rotate(${physics.rotation}deg)`;
+                });
+            }
+            
+            // Update moon position
+            function updateSpaceshipPosition() {
+                const roundedX = Math.round(spaceshipX);
+                const roundedY = Math.round(spaceshipY);
+                const roundedRotation = Math.round(rotation);
+                
+                // Use left/top with transform for rotation
+                spaceship.style.left = roundedX + 'px';
+                spaceship.style.top = roundedY + 'px';
+                spaceship.style.transform = `rotate(${roundedRotation}deg)`;
+            }
+            
+            // Game loop
+            function gameLoop() {
+                if (!isActive) {
+                    requestAnimationFrame(gameLoop);
+                    return;
+                }
+                
+                // Handle movement (WASD)
+                if (keys['w']) {
+                    const radians = (rotation * Math.PI) / 180;
+                    velocityX += Math.cos(radians) * speed;
+                    velocityY += Math.sin(radians) * speed;
+                }
+                if (keys['s']) {
+                    const radians = (rotation * Math.PI) / 180;
+                    velocityX -= Math.cos(radians) * speed * 0.5;
+                    velocityY -= Math.sin(radians) * speed * 0.5;
+                }
+                if (keys['a']) {
+                    rotation -= 5;
+                }
+                if (keys['d']) {
+                    rotation += 5;
+                }
+                
+                // Apply friction and limit max speed
+                velocityX *= friction;
+                velocityY *= friction;
+                
+                const currentSpeed = Math.sqrt(velocityX * velocityX + velocityY * velocityY);
+                if (currentSpeed > maxSpeed) {
+                    velocityX = (velocityX / currentSpeed) * maxSpeed;
+                    velocityY = (velocityY / currentSpeed) * maxSpeed;
+                }
+                
+                // Update position
+                spaceshipX += velocityX;
+                spaceshipY += velocityY;
+                
+                // Wrap around screen
+                if (spaceshipX < -30) spaceshipX = window.innerWidth + 30;
+                if (spaceshipX > window.innerWidth + 30) spaceshipX = -30;
+                if (spaceshipY < -30) spaceshipY = window.innerHeight + 30;
+                if (spaceshipY > window.innerHeight + 30) spaceshipY = -30;
+                
+                updateSpaceshipPosition();
+                
+                // Check collisions with elements
+                const collidableElements = getCollidableElements();
+                collidableElements.forEach(element => {
+                    if (checkCollision(element)) {
+                        applyPhysicsToElement(element);
+                    }
+                });
+                
+                // Update physics for all affected elements
+                updatePhysics();
+                
+                requestAnimationFrame(gameLoop);
+            }
+            
+            gameLoop();
+        }
+
+        // Initialize Spaceship Game
+        initSpaceshipGame();
+    </script>
+
+    <!-- Moon Element -->
+    <div id="spaceship" style="display: none;">🌕</div>
+    
+    <!-- Moon Toggle Button -->
+    <button id="spaceship-toggle" aria-label="Toggle Moon Mode" title="Press to activate moon (WASD to move)">
+        🌙
+    </button>
+
+    <!-- Control Tip -->
+    <div id="control-tip">
+        <div style="text-align: center;">Use WASD to move!</div>
+        <div class="keys">
+            <span class="key">W</span>
+            <span class="key">A</span>
+            <span class="key">S</span>
+            <span class="key">D</span>
+        </div>
+    </div>
+
+</body>
+</html>
